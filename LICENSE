@@ -1,0 +1,36 @@
+De Afsprakenpagina van Jens Kemna (Booking Page, Página de reservas)
+Copyright 2026 Jens Kemna, Praktijkwerkbank (https://praktijkwerkbank.nl)
+
+Deze map heeft twee licenties, elk voor een eigen deel.
+This folder has two licences, each for its own part.
+
+1. DE TEKSTEN / THE TEXTS: Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)
+
+Geldt voor SKILL.md, de README-bestanden, CHANGELOG.md, SECURITY.md, BOUWPAKKET.md en alles in referentie/.
+Applies to SKILL.md, the README files, CHANGELOG.md, SECURITY.md, BOUWPAKKET.md and everything in referentie/.
+
+Je mag het werk delen en bewerken, ook commercieel, zolang je de maker noemt, naar de licentie linkt
+en aangeeft of je iets hebt veranderd. Bijvoorbeeld:
+
+    Gebaseerd op de Afsprakenpagina van Jens Kemna (Praktijkwerkbank, https://praktijkwerkbank.nl),
+    licentie CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Aangepast door [jouw naam].
+
+    Based on the Booking Page by Jens Kemna (Praktijkwerkbank, https://praktijkwerkbank.nl),
+    licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted by [your name].
+
+Volledige licentietekst / full licence: https://creativecommons.org/licenses/by/4.0/legalcode
+
+2. DE CODE / THE CODE: MIT
+
+Geldt voor alles in sjabloon/ en scripts/.
+Applies to everything in sjabloon/ and scripts/.
+De volledige tekst staat in LICENSE-MIT. The full text is in LICENSE-MIT.
+
+NIET ONDER DEZE LICENTIES: NAAM EN LOGO
+
+De namen "Praktijkwerkbank" en "Jens Kemna" en het merkteken zijn van Jens Kemna. Ze mogen blijven staan waar ze staan: in de skill en in de naamsvermelding. Je mag ze niet gebruiken als naam of logo van je eigen product, dienst of bedrijf, en niet zo dat het lijkt alsof Praktijkwerkbank jouw werk heeft gemaakt of goedkeurt. Maak je een eigen versie, geef die dan een eigen naam en vermeld de bron zoals hierboven.
+The names "Praktijkwerkbank" and "Jens Kemna" and the logo are not licensed. Do not use them as the name or logo of your own product, service or business, or in a way that suggests Praktijkwerkbank made or endorses your work.
+
+ZOALS HET IS / AS IS
+
+Wat dit is en wie waarvoor verantwoordelijk is, staat in BOUWPAKKET.md. What this is and who is responsible for what is in BOUWPAKKET.md.

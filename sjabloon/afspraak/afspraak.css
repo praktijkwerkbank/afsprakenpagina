@@ -1,0 +1,87 @@
+/* Afsprakenpagina, uit de skill "afsprakenpagina" van Jens Kemna (Praktijkwerkbank, praktijkwerkbank.nl). Code onder MIT.
+   Losstaand: geen andere stylesheet nodig. De vier kleuren komen uit instellingen.php ('kleuren') en worden door afspraak.js gezet. */
+:root{--accent:#2F6F5E;--accent-tekst:#FFFFFF;--bg:#F4F6F9;--vlak:#F8F9FB;--inkt:#1C2430;--inkt-2:#4A5361;--inkt-3:#5C6573;--lijn:rgba(28,36,48,.13);--wit:#FFFFFF;--focus:#2563EB;--fout:#B42318;
+  --r:16px;--schaduw:0 1px 2px rgba(0,0,0,.05),0 14px 40px -14px rgba(0,0,0,.18);--font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--inkt);font:17px/1.55 var(--font)}
+a{color:var(--accent)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.af-skip{position:absolute;left:-9999px}
+.af-skip:focus{left:16px;top:12px;background:var(--wit);padding:8px 14px;border-radius:999px;z-index:5}
+.af-top{max-width:1120px;margin:0 auto;padding:20px 20px 0}
+.af-merk{font-weight:800;font-size:19px;letter-spacing:-.02em;color:var(--inkt);text-decoration:none}
+.af-wrap{max-width:1120px;margin:0 auto;padding:28px 20px 64px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
+.af-intro h1{font-size:clamp(32px,4vw,52px);line-height:1.05;letter-spacing:-.035em;margin:0 0 14px}
+.af-lead{color:var(--inkt-2);font-size:18px;margin:0;max-width:560px}
+.af-feiten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0 0;max-width:560px}
+.af-feiten div{background:var(--wit);border:1px solid var(--lijn);border-radius:14px;padding:12px 14px}
+.af-feiten small{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--inkt-3)}
+.af-feiten b{font-size:16px}
+.af-tip{margin:18px 0 0;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,var(--wit));font-size:16px;max-width:560px}
+.af-host{margin-top:28px;display:flex;gap:14px;align-items:center;max-width:560px}
+.af-host img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--wit);box-shadow:var(--schaduw)}
+.af-host p{margin:0;font-size:16px}
+.af-host p span{display:block;font-size:14px;color:var(--inkt-3)}
+.af-paneel{background:var(--wit);border:1px solid var(--lijn);border-radius:22px;box-shadow:var(--schaduw);padding:26px;min-height:380px}
+.af-paneel:focus{outline:none}
+.af-paneel h2{font-size:clamp(23px,2.4vw,30px);letter-spacing:-.025em;line-height:1.15;margin:0}
+.af-paneel h2:focus{outline:none}
+.af-sub{color:var(--inkt-2);font-size:16px;margin:8px 0 20px}
+.af-laden{color:var(--inkt-2)}
+.af-fout{margin:12px 0 0;font-size:15px;font-weight:600;color:var(--fout)}
+.af-fout:empty{display:none}
+.af-klein{font-size:14px;color:var(--inkt-3);margin:14px 0 0}
+.af-link{background:none;border:0;padding:0;min-height:44px;font-weight:600;color:var(--accent);text-decoration:underline;cursor:pointer}
+.af-soorten{display:grid;gap:10px}
+.af-soort{display:grid;gap:2px;text-align:left;width:100%;min-height:64px;padding:14px 16px;border-radius:var(--r);background:var(--vlak);border:1px solid var(--lijn);cursor:pointer}
+.af-soort b{font-size:18px}
+.af-soort span{font-size:15px;color:var(--inkt-2)}
+.af-soort:hover{border-color:var(--accent)}
+.af-maand{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.af-maand b{font-size:18px}
+.af-nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--lijn);background:var(--wit);display:grid;place-items:center;cursor:pointer}
+.af-nav[disabled]{opacity:.35;cursor:default}
+.af-rooster{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.af-rooster>span{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--inkt-3);text-align:center;padding:4px 0}
+.af-dag{aspect-ratio:1;min-height:40px;border-radius:12px;border:1px solid transparent;background:none;font-size:16px;font-weight:600;color:var(--inkt-3);display:grid;place-items:center}
+.af-dag.vrij{background:var(--vlak);border-color:var(--lijn);color:var(--inkt);cursor:pointer}
+.af-dag.vrij:hover{border-color:var(--accent)}
+.af-dag.gekozen{background:var(--accent);border-color:var(--accent);color:var(--accent-tekst)}
+.af-dag:not(.vrij){opacity:.45}
+.af-tijden-kop{margin:20px 0 10px;font-weight:600}
+.af-tijden{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.af-tijd{min-height:48px;border-radius:12px;border:1px solid var(--lijn);background:var(--vlak);font-weight:600;cursor:pointer}
+.af-tijd:hover{border-color:var(--accent)}
+.af-kader{border-radius:var(--r);padding:14px 16px;background:var(--vlak);border:1px solid var(--lijn);margin:0 0 20px}
+.af-form{display:grid;gap:16px}
+.af-veld{display:grid;gap:6px}
+.af-veld>label{font-weight:600;font-size:15px}
+.af-opt{font-weight:500;color:var(--inkt-3);font-size:14px;margin-left:6px}
+.af-form input[type=text],.af-form input[type=email],.af-form input[type=tel],.af-form textarea{width:100%;font-size:16px;background:var(--wit);border:1px solid var(--lijn);border-radius:12px;padding:12px 13px;min-height:48px}
+.af-form textarea{min-height:96px;resize:vertical}
+.af-form fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+.af-form legend{font-weight:600;font-size:15px;margin-bottom:6px}
+.af-keus{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--lijn);border-radius:12px;cursor:pointer;min-height:44px}
+.af-keus input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--accent)}
+.af-keus small{color:var(--inkt-3);font-size:14px}
+.af-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.af-knoppen{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:6px}
+.af-knop{min-height:52px;padding:0 26px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-tekst);font-weight:700;font-size:17px;cursor:pointer}
+.af-knop[disabled]{opacity:.6;cursor:default}
+.af-knop-rustig{display:inline-grid;place-items:center;min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--lijn);background:var(--wit);font-weight:600;font-size:16px;color:var(--inkt);cursor:pointer;text-decoration:none}
+.af-knop-rustig:hover{border-color:var(--inkt-3)}
+.af-voet{max-width:1120px;margin:0 auto;padding:0 20px 40px;font-size:14px;color:var(--inkt-3)}
+@media(max-width:899px){
+  .af-wrap{grid-template-columns:1fr;gap:20px;padding-top:16px}
+  .af-paneel{min-height:0;padding:20px 16px}
+  .af-feiten{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* Ingesloten in een andere site (?in=1, sinds 1.2): geen eigen kop en geen eigen achtergrond, het kader neemt de site eromheen over */
+.af-in body{background:transparent}
+.af-in .af-top,.af-in .af-skip{display:none}
+.af-in .af-wrap{padding:8px 4px 24px}
+.af-in .af-voet{padding:0 4px 12px}
