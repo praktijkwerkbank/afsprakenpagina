@@ -125,7 +125,7 @@ $b3 = ['token' => str_repeat('b', 48), 'merk' => 'praktijk', 'soort_slug' => 'te
   'start' => $ts('2026-12-03 10:00'), 'einde' => $ts('2026-12-03 10:30'), 'geboekt_op' => $nu3, 'geannuleerd_door' => 'eigenaar', 'annuleer_reden' => 'Ziek'];
 ok('gepland: 24 uur, 2 uur en het bericht na afloop', array_column(af_gepland($b3, $nu3), 'soort') === ['herinnering_24', 'herinnering_2', 'nabericht']);
 ok('4 uur vooraf geboekt: alleen 2 uur', array_column(af_gepland(['geboekt_op' => $ts('2026-12-03 06:00')] + $b3, $ts('2026-12-03 06:00')), 'soort') === ['herinnering_2', 'nabericht']);
-ok('uitnodiging: UID met het domein van de pagina, vast per boeking', str_contains(af_ics($b3, 'REQUEST'), '@example.com') && str_contains(af_ics(['uid_domein' => 'oud.nl'] + $b3, 'REQUEST'), '@oud.nl'));
+ok('uitnodiging: UID met het domein van de pagina, vast per boeking', str_contains(af_ics($b3, 'REQUEST'), '@afspraak.example.com') && str_contains(af_ics(['uid_domein' => 'oud.nl'] + $b3, 'REQUEST'), '@oud.nl'));
 $GLOBALS['waarschuwingen'] = 0;
 $mails = ['bevestiging' => af_bouw_bevestiging($b3), 'verzet' => af_bouw_bevestiging($b3, true), 'herinnering24' => af_bouw_herinnering($b3, 24), 'herinnering2' => af_bouw_herinnering($b3, 2),
   'annulering' => af_bouw_annulering($b3), 'nabericht' => af_bouw_nabericht($b3, af_soort('testtype')['nabericht']), 'eigenaar' => af_bouw_eigenaar($b3, 'nieuw'),

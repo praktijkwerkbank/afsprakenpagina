@@ -1,6 +1,6 @@
 # 05 Als het niet werkt
 
-Open eerst altijd de controlepagina (`/afspraak/controle.php`). Die zegt in de meeste gevallen al wat er mis is. Dit zijn de problemen die het vaakst voorkomen.
+Open eerst altijd de controlepagina (`controle.php` achter het adres van je pagina). Die zegt in de meeste gevallen al wat er mis is. Dit zijn de problemen die het vaakst voorkomen.
 
 ## 1. De pagina toont geen tijden, of "Er is nu geen plek"
 - Kijk in het beheerscherm bij het afspraaktype: staan je werktijden goed, en is "Hoe ver vooruit" niet te kort?
@@ -14,7 +14,7 @@ Open eerst altijd de controlepagina (`/afspraak/controle.php`). Die zegt in de m
 - Komt de testmail wel, maar bij cliënten in de ongewenste mail? Gebruik je eigen mailserver (SMTP) in plaats van PHP mail(), en vraag je host of SPF en DKIM voor je domein aan staan.
 
 ## 3. Er gaan geen herinneringen uit
-- Bijna altijd: de planner (cronjob) draait niet. De controlepagina zegt wanneer hij voor het laatst draaide. Zie stap 6 tot en met 8 van het stappenplan.
+- Bijna altijd: de planner (cronjob) draait niet. De controlepagina zegt wanneer hij voor het laatst draaide. Zie stap 7 tot en met 9 van het stappenplan.
 - Is de afspraak minder dan 24 uur van tevoren geboekt? Dan komt alleen de herinnering van 2 uur; de bevestiging was net verstuurd.
 - Staan er herinneringen aan bij dit afspraaktype? Kijk in het beheerscherm.
 
@@ -23,7 +23,7 @@ Open eerst altijd de controlepagina (`/afspraak/controle.php`). Die zegt in de m
 - Staat `geheim.php` buiten de webmap? Controleer dan het pad bij `geheim_pad` in `instellingen.php`. Gebeurt dit net na een update vanaf 1.2.2 of ouder, dan stond je pad bovenaan het oude `lib.php`: zet het over.
 - Staat er "in instellingen.php staan nog voorbeeldgegevens"? Vul dan overal waar `example.com` staat je eigen gegevens in.
 - Staat er "Te vaak een verkeerde sleutel"? Na tien foute pogingen vanaf dezelfde verbinding werkt ook de goede sleutel een kwartier niet. Wachten is genoeg.
-- Komt die melding steeds terug terwijl je zelf niets verkeerd intikt? Dan zit je site waarschijnlijk achter Cloudflare of een andere tussenlaag, waardoor de pagina iedereen voor dezelfde verbinding aanziet en een ander jou kan buitensluiten. Wis in het bestandsbeheer het bestand `sleutel-pogingen.json` in je datamap (de map die bij `data` in `geheim.php` staat; is dat leeg, dan `afspraak/data`). Dat kan geen kwaad, er staan alleen tellers in, en je kunt meteen weer inloggen. Vraag daarna je host om het echte bezoekersadres door te geven aan PHP (`REMOTE_ADDR`), anders kan het opnieuw gebeuren.
+- Komt die melding steeds terug terwijl je zelf niets verkeerd intikt? Dan zit je site waarschijnlijk achter Cloudflare of een andere tussenlaag, waardoor de pagina iedereen voor dezelfde verbinding aanziet en een ander jou kan buitensluiten. Wis in het bestandsbeheer het bestand `sleutel-pogingen.json` in je datamap (de map die bij `data` in `geheim.php` staat; is dat leeg, dan de map `data` naast `api.php`). Dat kan geen kwaad, er staan alleen tellers in, en je kunt meteen weer inloggen. Vraag daarna je host om het echte bezoekersadres door te geven aan PHP (`REMOTE_ADDR`), anders kan het opnieuw gebeuren.
 
 ## 5. Je ziet code, een witte pagina of "Internal Server Error"
 - De PHP-versie is te oud. Zet hem in het beheer van je hosting op 8.1 of nieuwer (Hostinger: "Geavanceerd", "PHP-configuratie").

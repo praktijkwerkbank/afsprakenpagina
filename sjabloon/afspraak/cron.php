@@ -2,7 +2,7 @@
 // Afsprakenpagina: herinneringen, berichten na afloop, een reservekopie per dag, en opruimen (afspraken na een jaar, het netwerkkenmerk
 // na een dag, het logboek na 30 dagen, reservekopieen na een week).
 // Uit de skill "afsprakenpagina" van Jens Kemna (Praktijkwerkbank, praktijkwerkbank.nl). Code onder MIT.
-// Laat dit elk kwartier draaien als cronjob, bijvoorbeeld:  */15 * * * *  php /pad/naar/public_html/afspraak/cron.php
+// Laat dit elk kwartier draaien als cronjob, bijvoorbeeld:  */15 * * * *  php /pad/naar/de/pagina/cron.php
 // Kan je host alleen een webadres aanroepen (of gebruik je een gratis dienst als cron-job.org), gebruik dan de cron-link
 // met ?token=...: die staat op controle.php. De token start alleen de planner en geeft geen toegang tot het beheer.
 ini_set('display_errors', '0');

@@ -6,7 +6,7 @@ Stel elke vraag apart en wacht op het antwoord. Vat na elke drie of vier vragen 
 
 1. **Hoe heet je, en met welke voornaam onderteken je je mails?** (`naam`, `voornaam`)
 2. **Hoe heet je praktijk, en wat is het adres van je website?** (`bedrijf.naam`, `bedrijf.site`)
-3. **Op welk adres moet de afsprakenpagina komen?** Stel zelf voor: `https://<jouwsite>/afspraak/`. (`pagina_url`; altijd met https:// en een / aan het eind. Een andere mapnaam mag, maar dan heet de map op de server ook zo.)
+3. **Op welk adres moet de afsprakenpagina komen?** Stel een eigen subdomein voor: `https://afspraak.<jouwsite>/`. (`pagina_url`; altijd met https:// en een / aan het eind.) Kan dat bij de host echt niet, dan is een map binnen de hoofdsite de uitzondering: `https://<jouwsite>/afspraak/`. Leg dan uit waarom dat minder goed is: de pagina deelt haar adres met de website, dus een lek in de site (bijvoorbeeld in een WordPress-plugin) kan bij de beheersleutel en de afspraken. Een andere mapnaam mag, maar dan heet de map op de server ook zo.
 4. **Welk e-mailadres gebruik je voor je praktijk?** Daar komen antwoorden binnen en daar gaan de mails vandaan. (`email`) En **in welke agenda wil je de afspraken zien?** Meestal hetzelfde adres. (`agenda_email`: daar gaat bij elke boeking een uitnodiging heen.)
 5. **Een zin over jezelf onder je naam op de pagina?** Bijvoorbeeld "Psycholoog in Utrecht". (`over_mij`)
 6. **Heb je een foto van jezelf op je website?** Vraag om het adres van de foto (rechtsklik, "Afbeeldingsadres kopiëren"). Een vierkante foto werkt het best. Geen foto mag ook. (`foto`)
@@ -34,6 +34,6 @@ Noem daarna de standaarden en vraag alleen of ze goed zijn:
 
 16. **Welke agenda gebruik je?** Google, Outlook of Apple. Help met het geheime iCal-adres volgens `04`. (`ical`) Zonder dit adres ziet de pagina je andere afspraken niet.
 17. **Bij welke partij staat je website (je hosting)?** Bijvoorbeeld Hostinger, TransIP, one.com, Strato, IONOS. Dat bepaalt het stappenplan in `02`.
-18. **Bij welke partij staat je mailbox?** Zoek met `04` de mailserver (`smtp_host`, `smtp_poort`). Vraag **niet** om het wachtwoord van de mailbox: dat hoort niet in de chat en niet in `antwoorden.json`. `maak.py` laat het veld leeg en de gebruiker vult het zelf in `geheim.php` in (stap 4 van `02`). Gmail en Google Workspace vragen een app-wachtwoord (zie `04`).
+18. **Bij welke partij staat je mailbox?** Zoek met `04` de mailserver (`smtp_host`, `smtp_poort`). Vraag **niet** om het wachtwoord van de mailbox: dat hoort niet in de chat en niet in `antwoorden.json`. `maak.py` laat het veld leeg en de gebruiker vult het zelf in `geheim.php` in (stap 5 van `02`). Gmail en Google Workspace vragen een app-wachtwoord (zie `04`).
 19. **Wil je meer dan een bedrijf op dezelfde agenda?** Alleen als de gebruiker er zelf over begint, of als je twee merken hoort. Per bedrijf: naam, website, contactadres, privacylink, voettekst. (`bedrijven`)
 20. **Heb je een privacyverklaring op je site?** Zo ja, het adres. Zo nee: help er een alinea voor schrijven met `06`. (`bedrijf.privacy`)

@@ -6,7 +6,7 @@ Haz cada pregunta por separado y espera la respuesta. Cada tres o cuatro pregunt
 
 1. **¿Cómo te llamas y con qué nombre firmas tus correos?** (`naam`, `voornaam`)
 2. **¿Cómo se llama tu consulta y cuál es la dirección de tu web?** (`bedrijf.naam`, `bedrijf.site`)
-3. **¿Dónde quieres la página de reservas?** Propón: `https://<tuweb>/afspraak/`. (`pagina_url`; siempre con https:// y una / al final. Otro nombre de carpeta vale, siempre que la carpeta del servidor se llame igual.)
+3. **¿Dónde quieres la página de reservas?** Propón un subdominio propio: `https://citas.<tuweb>/`. (`pagina_url`; siempre con https:// y una / al final.) Si el hosting de verdad no lo permite, la excepción es una carpeta dentro de la web principal: `https://<tuweb>/afspraak/`. Explica entonces por qué es peor: la página comparte dirección con la web, y un fallo en la web (por ejemplo en un plugin de WordPress) puede llegar a la clave de administración y a las citas. Otro nombre de carpeta vale, siempre que la carpeta del servidor se llame igual.
 4. **¿Qué correo usas para tu consulta?** Ahí llegan las respuestas y desde ahí salen los correos. (`email`) Y **¿en qué calendario quieres ver tus citas?** Normalmente la misma dirección. (`agenda_email`: cada reserva envía una invitación ahí.)
 5. **¿Una frase sobre ti bajo tu nombre en la página?** Por ejemplo "Psicóloga en Madrid". (`over_mij`)
 6. **¿Hay una foto tuya en tu web?** Pide la dirección de la imagen (clic derecho, "Copiar dirección de imagen"). Mejor si es cuadrada. Sin foto también vale. (`foto`)
@@ -34,6 +34,6 @@ Después menciona los valores por defecto y pregunta solo si le parecen bien:
 
 16. **¿Qué calendario usas?** Google, Outlook o Apple. Ayuda a encontrar la dirección iCal secreta con `04`. (`ical`) Sin ella la página no ve tus otras citas.
 17. **¿Dónde está alojada tu web (tu hosting)?** Por ejemplo Hostinger, IONOS, SiteGround, Raiola, Webempresa, Dinahosting. Eso decide los pasos de `02`.
-18. **¿Dónde está tu buzón de correo?** Busca el servidor de correo con `04` (`smtp_host`, `smtp_poort`). **No** pidas la contraseña del buzón: no va en el chat ni en `antwoorden.json`. `maak.py` deja el campo vacío y la persona la escribe ella misma en `geheim.php` (paso 4 de `02`). Gmail y Google Workspace necesitan una contraseña de aplicación (mira `04`).
+18. **¿Dónde está tu buzón de correo?** Busca el servidor de correo con `04` (`smtp_host`, `smtp_poort`). **No** pidas la contraseña del buzón: no va en el chat ni en `antwoorden.json`. `maak.py` deja el campo vacío y la persona la escribe ella misma en `geheim.php` (paso 5 de `02`). Gmail y Google Workspace necesitan una contraseña de aplicación (mira `04`).
 19. **¿Quieres más de un negocio en el mismo calendario?** Solo si la persona lo menciona o habla de dos marcas. Por negocio: nombre, web, correo de contacto, enlace de privacidad, pie de página. (`bedrijven`)
 20. **¿Tienes una política de privacidad en tu web?** Si es así, su dirección. Si no, ayuda a escribir un párrafo con `06`. (`bedrijf.privacy`)

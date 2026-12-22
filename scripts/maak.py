@@ -2,16 +2,18 @@
 """Maakt een kant-en-klare afsprakenpagina uit de antwoorden van de intake.
 
 Gebruik:  python3 scripts/maak.py antwoorden.json <uitmap>
-Schrijft  <uitmap>/afspraak/            (deze map gaat in de webmap van de site, bijvoorbeeld public_html/afspraak/)
-          <uitmap>/afspraak.zip         (dezelfde map als zip om te uploaden; na het uitpakken op de server wissen)
+Schrijft  <uitmap>/afspraak/            (de pagina zelf; op de server staan deze bestanden in de webmap van een eigen subdomein)
+          <uitmap>/afspraak.zip         (hetzelfde als zip om te uploaden; na het uitpakken op de server wissen)
           <uitmap>/geheim/geheim.php    (de beheersleutel en andere geheimen; gaat LOS naar de server, nooit in een zip)
           <uitmap>/LEES-MIJ.txt         (wat waar moet, zonder geheimen)
+Standaard krijgt de pagina een eigen subdomein: pagina_url is dan https://afspraak.<jouwsite>/ en de bestanden staan los in de zip.
+Is pagina_url een map binnen een site (https://<jouwsite>/afspraak/, de uitzondering), dan zit in de zip de map afspraak/.
 Staat er in <uitmap> al een pagina, dan stopt het script: er wordt nooit iets gewist of overschreven.
 De beheersleutel komt alleen in geheim.php te staan en niet in de uitvoer. Het mailwachtwoord vult de gebruiker daar zelf in.
 Een voorbeeld van antwoorden.json staat in referentie/antwoorden-voorbeeld.json. Alleen standaard Python, geen pakketten.
 Uit de skill "afsprakenpagina" van Jens Kemna (Praktijkwerkbank, praktijkwerkbank.nl). Code onder MIT.
 """
-import datetime, json, os, re, secrets, shutil, sys, unicodedata, zipfile
+import datetime, json, os, re, secrets, shutil, sys, unicodedata, urllib.parse, zipfile
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 SJABLOON = os.path.join(HIER, '..', 'sjabloon', 'afspraak')
@@ -128,7 +130,7 @@ def main():
     if taal not in ('nl', 'en', 'es'): fouten.append('taal moet nl, en of es zijn'); taal = 'nl'
     tz = tekst_veld(a, 'tijdzone', standaard='Europe/Amsterdam'); tijdzone_check(tz)
     url = tekst_veld(a, 'pagina_url')
-    if not re.fullmatch(r'https://[A-Za-z0-9.-]+\.[A-Za-z0-9-]+(:\d+)?(/[^\s?#]*)?', url): fouten.append('pagina_url moet met https:// beginnen, bijvoorbeeld https://example.com/afspraak/ met je eigen domein')
+    if not re.fullmatch(r'https://[A-Za-z0-9.-]+\.[A-Za-z0-9-]+(:\d+)?(/[^\s?#]*)?', url): fouten.append('pagina_url moet met https:// beginnen, bijvoorbeeld https://afspraak.example.com/ met je eigen domein')
     if not url.endswith('/'): url += '/'
     naam, voornaam, email = (tekst_veld(a, k, verplicht=True) for k in ('naam', 'voornaam', 'email'))
     agenda_email = tekst_veld(a, 'agenda_email', standaard=email)
@@ -157,6 +159,13 @@ def main():
         if logo: merken[sleutel]['logo'] = logo
         if not merken[sleutel]['privacy']: let_op.append(f'Bedrijf {bnaam}: er is geen link naar een privacyverklaring. Zet er een op je site (zie referentie 06) en vul hem in.')
     standaard_merk = next(iter(merken))
+    # Een eigen subdomein is de standaard. Een losse zip op het adres van de website zelf zou de voorpagina overschrijven.
+    kaal = lambda u: re.sub(r'^www\.', '', (re.match(r'https?://([^/:?#]+)', u) or [None, ''])[1].lower())
+    host = kaal(url); eigen_adres = urllib.parse.urlsplit(url).path == '/' if host else True
+    hoofdsite = bool(host) and (host in {kaal(m['site']) for m in merken.values()} or re.match(r'https://www\.', url, re.I) is not None)
+    if hoofdsite and eigen_adres: fouten.append(f'pagina_url is het adres van de website zelf. Gebruik een eigen subdomein, bijvoorbeeld https://afspraak.{host}/')
+    elif hoofdsite: let_op.append(f'De pagina komt in een map binnen je website. Dat is de uitzondering: ze deelt dan haar adres met de site, dus een lek in de site kan bij je afspraken. Kan het wel, kies dan een eigen subdomein, bijvoorbeeld https://afspraak.{host}/')
+    elif eigen_adres and host.count('.') == 1: let_op.append(f'{host} is een heel domein en geen subdomein. Staat daar al een website, zet de pagina daar dan niet neer: de voorpagina wordt overschreven.')
     rooster = rooster_check(lijst(a, 'rooster')) or [{'dag': d, 'van': '09:00', 'tot': '17:00'} for d in (1, 2, 3, 4)]
     getallen = {'buffer_voor_min': (10, 0, 240), 'buffer_na_min': (10, 0, 240), 'min_aankondiging_uur': (12, 0, 720), 'horizon_dagen': (30, 1, 365), 'stap_min': (30, 5, 240)}
     standaard = {'rooster': rooster, **{k: getal(a, k, *v) for k, v in getallen.items()}}
@@ -263,24 +272,33 @@ def main():
     with os.fdopen(os.open(os.path.join(apart, 'geheim.php'), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w', encoding='utf-8') as f: f.write(geheim_php)
     with zipfile.ZipFile(os.path.join(uit, 'afspraak.zip'), 'w', zipfile.ZIP_DEFLATED) as z:
         for map_, _, namen in sorted(os.walk(doel)):
-            for n in sorted(namen): p = os.path.join(map_, n); z.write(p, os.path.relpath(p, uit))
+            for n in sorted(namen): p = os.path.join(map_, n); z.write(p, os.path.relpath(p, doel if eigen_adres else uit))
     L = {
-      'nl': ("Je afsprakenpagina", "Zet afspraak.zip in je webmap, pak hem uit en WIS DE ZIP daarna van de server. De pagina staat dan op {url}",
-             "Upload geheim/geheim.php los, nooit in een zip, naar: {pad}", "de map afspraak/ op de server, naast api.php",
+      'nl': ("Je afsprakenpagina", "Zet afspraak.zip in de webmap van {host}, pak hem daar uit en WIS DE ZIP daarna van de server. De pagina staat dan op {url}",
+             "Upload geheim/geheim.php los, nooit in een zip, naar: {pad}", "de map van de pagina op de server, naast api.php",
              "Bewaar de beheersleutel uit geheim.php (achter 'sleutel') in je wachtwoordmanager en vul bij 'wachtwoord' zelf je mailwachtwoord in.",
-             "Stel de planner (cronjob) in, elk kwartier:", "Open {url}controle.php, vul de sleutel in en los alles op wat rood is.", "Beheer:", "LET OP (in het Nederlands, voor Claude):"),
-      'en': ("Your booking page", "Put afspraak.zip in your web folder, extract it and then DELETE THE ZIP from the server. The page then opens at {url}",
-             "Upload geheim/geheim.php separately, never in a zip, to: {pad}", "the afspraak/ folder on the server, next to api.php",
+             "Open {url}controle.php, vul de sleutel in en los op wat rood is. De planner is dan nog rood; daar staat de precieze cron-regel voor jouw server.",
+             "Zet zelf in het beheer van je hosting de planner (cronjob) aan met die regel, elk kwartier. Open een kwartier later de controlepagina opnieuw.", "Beheer:", "LET OP (in het Nederlands, voor Claude):",
+             "Maak zelf in het beheer van je hosting het subdomein {host}, met een eigen map naast die van je website."),
+      'en': ("Your booking page", "Put afspraak.zip in the web folder of {host}, extract it there and then DELETE THE ZIP from the server. The page then opens at {url}",
+             "Upload geheim/geheim.php separately, never in a zip, to: {pad}", "the folder of the page on the server, next to api.php",
              "Keep the admin key from geheim.php (after 'sleutel') in your password manager and fill in your email password yourself at 'wachtwoord'.",
-             "Set up the scheduler (cron job), every 15 minutes:", "Open {url}controle.php, enter the key and fix everything that is red.", "Admin:", "NOTES (in Dutch, for Claude):"),
-      'es': ("Tu página de reservas", "Sube afspraak.zip a tu carpeta web, extráelo y después BORRA EL ZIP del servidor. La página se abre entonces en {url}",
-             "Sube geheim/geheim.php aparte, nunca en un zip, a: {pad}", "la carpeta afspraak/ del servidor, junto a api.php",
+             "Open {url}controle.php, enter the key and fix what is red. The scheduler is still red then; the exact cron command for your server is shown there.",
+             "Set up the scheduler (cron job) yourself in your hosting control panel with that command, every 15 minutes. Open the check page again 15 minutes later.", "Admin:", "NOTES (in Dutch, for Claude):",
+             "Create the subdomain {host} yourself in your hosting control panel, with its own folder next to the one of your website."),
+      'es': ("Tu página de reservas", "Sube afspraak.zip a la carpeta web de {host}, extráelo ahí y después BORRA EL ZIP del servidor. La página se abre entonces en {url}",
+             "Sube geheim/geheim.php aparte, nunca en un zip, a: {pad}", "la carpeta de la página en el servidor, junto a api.php",
              "Guarda la clave de administración de geheim.php (después de 'sleutel') en tu gestor de contraseñas y escribe tú la contraseña de tu correo en 'wachtwoord'.",
-             "Configura el programador (cron job), cada 15 minutos:", "Abre {url}controle.php, introduce la clave y arregla todo lo que salga en rojo.", "Gestión:", "AVISOS (en neerlandés, para Claude):"),
+             "Abre {url}controle.php, introduce la clave y arregla lo que salga en rojo. El programador sigue entonces en rojo; ahí ves el comando de cron exacto para tu servidor.",
+             "Configura tú el programador (cron job) en el panel de tu hosting con ese comando, cada 15 minutos. Vuelve a abrir la página de revisión un cuarto de hora después.", "Gestión:", "AVISOS (en neerlandés, para Claude):",
+             "Crea tú el subdominio {host} en el panel de tu hosting, con una carpeta propia al lado de la de tu web."),
     }[taal]
-    leesmij = (f"{L[0]}\n\n1. {L[1].format(url=url)}\n2. {L[2].format(pad=geheim_pad or L[3])}\n3. {L[4]}\n4. {L[5]}  php <.../public_html>/afspraak/cron.php\n5. {L[6].format(url=url)}\n6. {L[7]} {url}beheer/\n")
+    adres = urllib.parse.urlsplit(url).hostname
+    stappen = ([L[9].format(host=adres)] if eigen_adres else []) + [L[1].format(url=url, host=adres), L[2].format(pad=geheim_pad or L[3]), L[4], L[5].format(url=url), L[6], f'{L[7]} {url}beheer/']
+    leesmij = f"{L[0]}\n\n" + ''.join(f'{i}. {x}\n' for i, x in enumerate(stappen, 1))
     if let_op: leesmij += f"\n{L[8]}\n" + ''.join(f"- {x}\n" for x in let_op)
     with open(os.path.join(uit, 'LEES-MIJ.txt'), 'w', encoding='utf-8') as f: f.write(leesmij)
     print(leesmij)
+    print(f"De beheersleutel wordt hier niet getoond. Hij staat achter 'sleutel' in {os.path.join(apart, 'geheim.php')}")
 
 if __name__ == '__main__': main()

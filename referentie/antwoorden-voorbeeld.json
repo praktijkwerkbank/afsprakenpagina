@@ -1,7 +1,7 @@
 {
   "taal": "nl",
   "tijdzone": "Europe/Amsterdam",
-  "pagina_url": "https://example.com/afspraak/",
+  "pagina_url": "https://afspraak.example.com/",
   "naam": "Anouk de Bries",
   "voornaam": "Anouk",
   "email": "info@example.com",
@@ -53,6 +53,6 @@
   "smtp_host": "smtp.example.com",
   "smtp_poort": 465,
   "smtp_gebruiker": "info@example.com",
-  "data_pad": "/home/gebruiker/domains/example.com/afspraak-data",
+  "data_pad": "/home/gebruiker/domains/afspraak.example.com/afspraak-data",
   "geheim_pad": ""
 }

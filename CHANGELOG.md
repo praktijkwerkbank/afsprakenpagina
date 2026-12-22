@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.4 (22 december 2026)
+
+**Heb je de pagina al live? Dan hoef je niets te doen.** Staat hij op `jouwsite.nl/afspraak/`, laat hem daar dan staan: bij verhuizen werken de links in mails die je al verstuurde niet meer. Kom je van 1.2.2 of ouder, doe dan wel eerst de vier punten onder 1.2.3.
+
+- **Een eigen subdomein is nu overal de standaard**, bijvoorbeeld `afspraak.jouwsite.nl`, in het Nederlands, Engels en Spaans. Het stappenplan heeft een nieuwe stap 4 die uitlegt hoe je dat maakt. Een map binnen je website kan nog, als uitzondering, met de reden erbij.
+- **In het beheer van je hosting klik je zelf.** Claude zegt waar. Je maakt zelf het subdomein en zet zelf de planner (cronjob) aan.
+- **Claude laten uploaden is een keuze geworden.** Een koppeling met je hosting kan bij alles wat daar staat. Claude vertelt dat eerst en wacht op je ja.
+- **De zip past bij je adres.** Voor een subdomein zitten de bestanden er los in, zodat ze meteen op de goede plek staan. Voor een map binnen je website zit de map `afspraak` erin. Vul je het adres van je website zelf in, dan stopt `maak.py`, want dan zou je voorpagina overschreven worden.
+- **Je mailwachtwoord**: het stappenplan legt nu precies uit waar je het in `geheim.php` invult. Ook als Claude geen code kan uitvoeren, blijft het veld leeg en vraagt hij er niet om.
+- **`maak.py` zegt waar je beheersleutel staat**, zonder hem te tonen, en de samenvatting in `LEES-MIJ.txt` volgt de nieuwe volgorde.
+
 ## 1.2.3 (22 december 2026)
 
 **Heb je de pagina al live? Doe dan eerst dit:**

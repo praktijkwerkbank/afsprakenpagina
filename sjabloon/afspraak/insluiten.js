@@ -1,6 +1,6 @@
 /* Afsprakenpagina insluiten in een andere site. Uit de skill "afsprakenpagina" van Jens Kemna (Praktijkwerkbank). Code onder MIT.
    Gebruik, op de plek waar de agenda moet komen:
-     <script src="https://JOUW-ADRES/afspraak/insluiten.js" async></script>
+     <script src="https://JOUW-ADRES/insluiten.js" async></script>
    Opties op de scripttag: data-soort="kennismaking" opent meteen dat afspraaktype, data-merk="..." kiest een ander bedrijf,
    data-titel="Afspraak maken" is de naam voor schermlezers. Het kader groeit mee met de inhoud.
    Kan je site geen script plaatsen (Wix, Squarespace), gebruik dan het losse kader uit de uitleg (referentie 07). */

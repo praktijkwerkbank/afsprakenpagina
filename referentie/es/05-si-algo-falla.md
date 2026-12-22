@@ -1,6 +1,6 @@
 # 05 Si algo falla
 
-Abre siempre primero la página de revisión (`/afspraak/controle.php`). En la mayoría de los casos ya te dice qué pasa. Estos son los problemas más frecuentes.
+Abre siempre primero la página de revisión (`controle.php` después de la dirección de tu página). En la mayoría de los casos ya te dice qué pasa. Estos son los problemas más frecuentes.
 
 ## 1. La página no muestra horarios, o "Ahora no hay huecos"
 - En la pantalla de gestión, revisa el tipo de cita: ¿está bien tu horario y "Con cuánta antelación" no es demasiado corto?
@@ -14,7 +14,7 @@ Abre siempre primero la página de revisión (`/afspraak/controle.php`). En la m
 - ¿El correo de prueba llega, pero a tus clientes les cae en spam? Usa tu propio servidor de correo (SMTP) en lugar de PHP mail() y pregunta a tu hosting si SPF y DKIM están configurados para tu dominio.
 
 ## 3. No salen recordatorios
-- Casi siempre: el programador (cron job) no funciona. La página de revisión dice cuándo se ejecutó por última vez. Mira los pasos 6 a 8 de la guía.
+- Casi siempre: el programador (cron job) no funciona. La página de revisión dice cuándo se ejecutó por última vez. Mira los pasos 7 a 9 de la guía.
 - ¿La cita se reservó con menos de 24 horas de antelación? Entonces solo sale el recordatorio de 2 horas; la confirmación se acababa de enviar.
 - ¿Este tipo de cita tiene recordatorios activados? Míralo en la pantalla de gestión.
 
@@ -23,7 +23,7 @@ Abre siempre primero la página de revisión (`/afspraak/controle.php`). En la m
 - ¿`geheim.php` está fuera de la carpeta web? Entonces revisa la ruta en `geheim_pad`, dentro de `instellingen.php`. Si ocurre justo después de actualizar desde la 1.2.2 o anterior, tu ruta estaba al principio del `lib.php` antiguo: cópiala.
 - ¿Pone "instellingen.php todavía tiene datos de ejemplo"? Pon tus propios datos donde aparezca `example.com`.
 - ¿Pone "Demasiadas claves incorrectas"? Después de diez intentos fallidos desde la misma conexión, tampoco la clave correcta funciona durante quince minutos. Basta con esperar.
-- ¿El mensaje vuelve una y otra vez aunque tú no escribas nada mal? Entonces tu web probablemente está detrás de Cloudflare u otra capa intermedia, la página ve a todo el mundo como la misma conexión y otra persona puede dejarte fuera. En el administrador de archivos, borra el archivo `sleutel-pogingen.json` de tu carpeta de datos (la carpeta que aparece en `data`, dentro de `geheim.php`; si está vacío, `afspraak/data`). No pasa nada, solo contiene contadores, y puedes volver a entrar enseguida. Después pide a tu hosting que pase a PHP la dirección real de la visita (`REMOTE_ADDR`); si no, puede volver a ocurrir.
+- ¿El mensaje vuelve una y otra vez aunque tú no escribas nada mal? Entonces tu web probablemente está detrás de Cloudflare u otra capa intermedia, la página ve a todo el mundo como la misma conexión y otra persona puede dejarte fuera. En el administrador de archivos, borra el archivo `sleutel-pogingen.json` de tu carpeta de datos (la carpeta que aparece en `data`, dentro de `geheim.php`; si está vacío, la carpeta `data` junto a `api.php`). No pasa nada, solo contiene contadores, y puedes volver a entrar enseguida. Después pide a tu hosting que pase a PHP la dirección real de la visita (`REMOTE_ADDR`); si no, puede volver a ocurrir.
 
 ## 5. Ves código, una página en blanco o "Internal Server Error"
 - La versión de PHP es demasiado antigua. Ponla en 8.1 o superior en el panel de tu hosting (Hostinger: "Avanzado", "Configuración de PHP"; cPanel: "Seleccionar versión de PHP" o "MultiPHP Manager").

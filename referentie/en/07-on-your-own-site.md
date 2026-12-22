@@ -1,15 +1,15 @@
 # 07. Putting the calendar on your own site
 
-Your booking page has its own address, for example `https://yoursite.com/afspraak/` or `https://booking.yoursite.com/`. There are three ways to connect it to your site. Start with the first: it always works.
+Your booking page has its own address, for example `https://booking.yoursite.com/`. There are three ways to connect it to your site. Start with the first: it always works.
 
 ## 1. A button or link (works everywhere)
-Put a button "Book an appointment" on your site that links to the address of your booking page. To open one appointment type directly, add `?s=` and the name of the type, for example `https://yoursite.com/afspraak/?s=intro`.
+Put a button "Book an appointment" on your site that links to the address of your booking page. To open one appointment type directly, add `?s=` and the name of the type, for example `https://booking.yoursite.com/?s=intro`.
 
 ## 2. The calendar inside your page, on a site where you can add code (WordPress and custom sites)
 Paste this line where the calendar should appear. In WordPress, use the "Custom HTML" block.
 
 ```html
-<script src="https://yoursite.com/afspraak/insluiten.js" async></script>
+<script src="https://booking.yoursite.com/insluiten.js" async></script>
 ```
 
 The calendar appears in that spot, without its own header and background, and grows with its content. Options:

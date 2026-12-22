@@ -1,6 +1,6 @@
 # 03 De instellingen uitgelegd
 
-Er zijn twee bestanden met instellingen. `maak.py` vult ze allebei in; later pas je ze aan in het bestandsbeheer van je hosting (rechtsklik, "Bewerken") of laat je Claude een nieuwe versie maken.
+Er zijn twee bestanden met instellingen. `maak.py` vult ze in, behalve het wachtwoord van je mailbox: dat zet je zelf in `geheim.php` op de server (stap 5 van `02`); later pas je ze aan in het bestandsbeheer van je hosting (rechtsklik, "Bewerken") of laat je Claude een nieuwe versie maken.
 
 ## instellingen.php (geen geheimen)
 
@@ -15,7 +15,7 @@ Er zijn twee bestanden met instellingen. `maak.py` vult ze allebei in; later pas
 | `over_mij` | Een zin onder je naam op de pagina. |
 | `kleuren` | **Alleen je accentkleur**: `accent` voor de knoppen en de gekozen dag, `accent_tekst` voor de tekst op die knoppen (wit bij een donkere kleur, donker bij een lichte). De achtergrond blijft een rustige, koele lichte tint met witte vlakken; die verander je niet in de instellingen. Zet hier je eigen huiskleur neer. |
 | `vergaderlink`, `vergader_naam` | Je vaste link voor videogesprekken (Zoom, Google Meet, Teams) en hoe hij heet op de pagina. |
-| `geheim_pad` | Waar `geheim.php` op de server staat, bijvoorbeeld `/home/gebruiker/geheim.php`. Leeg = in de map `afspraak`, naast `lib.php`. Dit blijft staan als je de pagina bijwerkt. |
+| `geheim_pad` | Waar `geheim.php` op de server staat, bijvoorbeeld `/home/gebruiker/geheim.php`. Leeg = in de map van de pagina, naast `lib.php`. Dit blijft staan als je de pagina bijwerkt. |
 | `merken`, `standaard_merk` | Je bedrijf of bedrijven. Per bedrijf: naam, afzendernaam, contactadres, website, privacylink, voettekst. Heb je er een, dan zie je hier verder niets van. Met twee of meer kies je per afspraaktype het bedrijf, en de lijst van een tweede bedrijf open je met `?m=<sleutel>`. |
 | `herinneringen_standaard` | Herinneringen voor elk afspraaktype: standaard 24 en 2 uur vooraf. |
 | `max_afspraken_per_dag` | Hooguit zoveel afspraken per dag, over alle soorten samen. `null` = geen maximum. |
@@ -39,7 +39,7 @@ Pauzes vallen over elkaar: tussen twee afspraken zit de grootste van de twee pau
 |---|---|
 | `sleutel` | Je beheersleutel: minstens 24 willekeurige tekens, korter werkt niet. Hiermee open je het beheerscherm en de controlepagina. |
 | `ical` | Het geheime iCal-adres van je agenda (zie `04`). Leeg = de pagina kijkt niet in je agenda. |
-| `data` | Het volledige pad naar je datamap buiten de webmap. Leeg = de beschermde map `afspraak/data`. |
+| `data` | Het volledige pad naar je datamap buiten de webmap. Leeg = de beschermde map `data` in de map van de pagina. |
 | `smtp` | Je mailserver: `host`, `poort` (465 of 587), `beveiliging` (`ssl` bij 465, `tls` bij 587), `gebruiker` (meestal je volledige e-mailadres) en `wachtwoord`. Leeg = de pagina gebruikt PHP mail() van je host; dat werkt soms, maar mails komen dan vaker in de ongewenste mail. |
 
 Liefst zet je `geheim.php` ook buiten je webmap. Vul dan in `instellingen.php` bij `geheim_pad` het volledige pad in. `maak.py` doet dat voor je als je `geheim_pad` in de antwoorden zet. Tot en met versie 1.2.2 stond dit pad bovenaan `lib.php` (`AF_GEHEIM_PAD`); `lib.php` wordt bij een update vervangen, dus neem je pad eerst over.

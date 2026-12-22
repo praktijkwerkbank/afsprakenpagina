@@ -6,7 +6,7 @@ Ask each question on its own and wait for the answer. After every three or four 
 
 1. **What is your name, and which first name do you sign your emails with?** (`naam`, `voornaam`)
 2. **What is your practice called, and what is your website address?** (`bedrijf.naam`, `bedrijf.site`)
-3. **Where should the booking page live?** Suggest: `https://<yoursite>/afspraak/`. (`pagina_url`; always with https:// and a / at the end. Another folder name is fine, as long as the folder on the server has the same name.)
+3. **Where should the booking page live?** Suggest a subdomain of its own: `https://booking.<yoursite>/`. (`pagina_url`; always with https:// and a / at the end.) If the host really cannot do that, a folder inside the main site is the exception: `https://<yoursite>/afspraak/`. Then explain why that is second best: the page shares its address with the website, so a leak in the site (for example in a WordPress plugin) can reach the admin key and the bookings. Another folder name is fine, as long as the folder on the server has the same name.
 4. **Which email address do you use for your practice?** Replies arrive there and emails are sent from it. (`email`) And **in which calendar do you want to see your appointments?** Usually the same address. (`agenda_email`: every booking sends an invite there.)
 5. **One line about yourself under your name on the page?** For example "Counsellor in Leeds". (`over_mij`)
 6. **Is there a photo of you on your website?** Ask for the image address (right-click, "Copy image address"). A square photo works best. No photo is fine too. (`foto`)
@@ -34,6 +34,6 @@ Then mention the defaults and only ask whether they are fine:
 
 16. **Which calendar do you use?** Google, Outlook or Apple. Help them find the secret iCal address with `04`. (`ical`) Without it the page cannot see their other appointments.
 17. **Where is your website hosted?** For example Hostinger, SiteGround, IONOS, GoDaddy, Bluehost. That decides the steps in `02`.
-18. **Where is your mailbox?** Find the mail server with `04` (`smtp_host`, `smtp_poort`). Do **not** ask for the mailbox password: it does not belong in the chat or in `antwoorden.json`. `maak.py` leaves the field empty and the user fills it in themselves in `geheim.php` (step 4 of `02`). Gmail and Google Workspace need an app password (see `04`).
+18. **Where is your mailbox?** Find the mail server with `04` (`smtp_host`, `smtp_poort`). Do **not** ask for the mailbox password: it does not belong in the chat or in `antwoorden.json`. `maak.py` leaves the field empty and the user fills it in themselves in `geheim.php` (step 5 of `02`). Gmail and Google Workspace need an app password (see `04`).
 19. **Do you want more than one business on the same calendar?** Only if the user brings it up or mentions two brands. Per business: name, website, contact address, privacy link, footer. (`bedrijven`)
 20. **Do you have a privacy policy on your site?** If yes, its address. If no, help write a paragraph with `06`. (`bedrijf.privacy`)

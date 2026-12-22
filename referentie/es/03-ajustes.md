@@ -1,6 +1,6 @@
 # 03 Los ajustes explicados
 
-Hay dos archivos de ajustes. `maak.py` rellena los dos; más adelante los cambias en el administrador de archivos de tu hosting (clic derecho, "Editar") o pides a Claude una versión nueva. Los nombres de los ajustes están en neerlandés (como el código); los valores son tuyos.
+Hay dos archivos de ajustes. `maak.py` los rellena, menos la contraseña de tu buzón: esa la escribes tú en `geheim.php`, en el servidor (paso 5 de `02`); más adelante los cambias en el administrador de archivos de tu hosting (clic derecho, "Editar") o pides a Claude una versión nueva. Los nombres de los ajustes están en neerlandés (como el código); los valores son tuyos.
 
 ## instellingen.php (sin secretos)
 
@@ -15,7 +15,7 @@ Hay dos archivos de ajustes. `maak.py` rellena los dos; más adelante los cambia
 | `over_mij` | Una frase bajo tu nombre en la página. |
 | `kleuren` | **Solo tu color de acento**: `accent` para los botones y el día elegido, `accent_tekst` para el texto de esos botones (blanco sobre un color oscuro, oscuro sobre uno claro). El fondo se queda en un tono claro y fresco con superficies blancas; eso no se cambia en los ajustes. Pon aquí tu propio color de marca. |
 | `vergaderlink`, `vergader_naam` | Tu enlace fijo de videollamada (Zoom, Google Meet, Teams) y cómo se llama en la página. |
-| `geheim_pad` | Dónde está `geheim.php` en el servidor, por ejemplo `/home/usuario/geheim.php`. Vacío = en la carpeta `afspraak`, junto a `lib.php`. Se mantiene cuando actualizas la página. |
+| `geheim_pad` | Dónde está `geheim.php` en el servidor, por ejemplo `/home/usuario/geheim.php`. Vacío = en la carpeta de la página, junto a `lib.php`. Se mantiene cuando actualizas la página. |
 | `merken`, `standaard_merk` | Tu negocio o negocios. Por negocio: nombre, nombre del remitente, correo de contacto, web, enlace de privacidad, pie de página. Con un solo negocio no ves nada de esto. Con dos o más eliges el negocio en cada tipo de cita, y la lista de un segundo negocio se abre con `?m=<clave>`. |
 | `herinneringen_standaard` | Recordatorios para cada tipo de cita: por defecto 24 y 2 horas antes. |
 | `max_afspraken_per_dag` | Como mucho estas citas al día, sumando todos los tipos. `null` = sin máximo. |
@@ -39,7 +39,7 @@ Las pausas se solapan: entre dos citas queda la mayor de las dos pausas, no la s
 |---|---|
 | `sleutel` | Tu clave de administración: al menos 24 caracteres al azar, una más corta no funciona. Abre la pantalla de gestión y la página de revisión. |
 | `ical` | La dirección iCal secreta de tu calendario (mira `04`). Vacío = la página no mira tu calendario. |
-| `data` | La ruta completa a tu carpeta de datos fuera de la carpeta web. Vacío = la carpeta protegida `afspraak/data`. |
+| `data` | La ruta completa a tu carpeta de datos fuera de la carpeta web. Vacío = la carpeta protegida `data` en la carpeta de la página. |
 | `smtp` | Tu servidor de correo: `host`, `poort` (puerto, 465 o 587), `beveiliging` (`ssl` con 465, `tls` con 587), `gebruiker` (usuario, casi siempre tu correo completo) y `wachtwoord` (contraseña). Vacío = la página usa PHP mail() de tu hosting; a veces funciona, pero los correos acaban más a menudo en spam. |
 
 Lo ideal es que `geheim.php` también esté fuera de tu carpeta web. Entonces pon la ruta completa en `geheim_pad`, dentro de `instellingen.php`. `maak.py` lo hace por ti si pones `geheim_pad` en las respuestas. Hasta la versión 1.2.2 esta ruta estaba al principio de `lib.php` (`AF_GEHEIM_PAD`); una actualización reemplaza `lib.php`, así que copia antes tu ruta.

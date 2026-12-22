@@ -1,15 +1,15 @@
 # 07. Poner el calendario en tu propia web
 
-Tu página de citas tiene su propia dirección, por ejemplo `https://tuweb.es/afspraak/` o `https://citas.tuweb.es/`. Hay tres maneras de conectarla con tu web. Empieza por la primera: funciona siempre.
+Tu página de citas tiene su propia dirección, por ejemplo `https://citas.tuweb.es/`. Hay tres maneras de conectarla con tu web. Empieza por la primera: funciona siempre.
 
 ## 1. Un botón o enlace (funciona en todas partes)
-Pon en tu web un botón "Reserva una cita" que enlace a la dirección de tu página de citas. Para abrir directamente un tipo de cita, añade `?s=` y el nombre del tipo, por ejemplo `https://tuweb.es/afspraak/?s=primera-cita`.
+Pon en tu web un botón "Reserva una cita" que enlace a la dirección de tu página de citas. Para abrir directamente un tipo de cita, añade `?s=` y el nombre del tipo, por ejemplo `https://citas.tuweb.es/?s=primera-cita`.
 
 ## 2. El calendario dentro de tu página, en una web donde puedes poner código (WordPress y webs propias)
 Pega esta línea donde debe aparecer el calendario. En WordPress usa el bloque "HTML personalizado".
 
 ```html
-<script src="https://tuweb.es/afspraak/insluiten.js" async></script>
+<script src="https://citas.tuweb.es/insluiten.js" async></script>
 ```
 
 El calendario aparece en ese lugar, sin cabecera ni fondo propios, y crece con su contenido. Opciones:

@@ -11,8 +11,8 @@ return [
   // nl, en of es: de taal van de pagina, de mails en het beheerscherm
   'taal' => 'nl',
   'tijdzone' => 'Europe/Amsterdam',
-  // het volledige adres van de afsprakenpagina, met / aan het eind
-  'pagina_url' => 'https://example.com/afspraak/',
+  // het volledige adres van de afsprakenpagina, met / aan het eind: liefst een eigen subdomein
+  'pagina_url' => 'https://afspraak.example.com/',
 
   'eigenaar' => [
     'naam' => 'Voornaam Achternaam',
@@ -75,7 +75,7 @@ return [
     'stap_min' => 30,
   ],
 
-  // Beginstand van de afspraaktypes. slug = het stukje in de link: /afspraak/?s=kennismaking
+  // Beginstand van de afspraaktypes. slug = het stukje in de link: ?s=kennismaking
   'soorten' => [
     [
       'slug' => 'kennismaking',

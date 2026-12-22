@@ -1,6 +1,6 @@
 # 03 The settings explained
 
-There are two settings files. `maak.py` fills in both; later you change them in your host's File Manager (right-click, "Edit") or let Claude make a new version. The setting names are Dutch (the code is), the values are yours.
+There are two settings files. `maak.py` fills them in, except the password of your mailbox: you put that in `geheim.php` on the server yourself (step 5 of `02`); later you change them in your host's File Manager (right-click, "Edit") or let Claude make a new version. The setting names are Dutch (the code is), the values are yours.
 
 ## instellingen.php (no secrets)
 
@@ -15,7 +15,7 @@ There are two settings files. `maak.py` fills in both; later you change them in 
 | `over_mij` | One line under your name on the page. |
 | `kleuren` | **Only your accent colour**: `accent` for buttons and the selected day, `accent_tekst` for the text on those buttons (white on a dark colour, dark on a light one). The background stays a calm, cool light tone with white panels; you do not change that in the settings. Put your own brand colour here. |
 | `vergaderlink`, `vergader_naam` | Your fixed video call link (Zoom, Google Meet, Teams) and what it is called on the page. |
-| `geheim_pad` | Where `geheim.php` is on the server, for example `/home/user/geheim.php`. Empty = in the `afspraak` folder, next to `lib.php`. It stays in place when you update the page. |
+| `geheim_pad` | Where `geheim.php` is on the server, for example `/home/user/geheim.php`. Empty = in the folder of the page, next to `lib.php`. It stays in place when you update the page. |
 | `merken`, `standaard_merk` | Your business or businesses. Per business: name, sender name, contact address, website, privacy link, footer. With one business you see nothing of this. With two or more you choose the business per appointment type, and the list of a second business opens with `?m=<key>`. |
 | `herinneringen_standaard` | Reminders for every appointment type: by default 24 and 2 hours before. |
 | `max_afspraken_per_dag` | At most this many appointments a day, across all types. `null` = no maximum. |
@@ -39,7 +39,7 @@ Breaks overlap: between two appointments there is the larger of the two breaks, 
 |---|---|
 | `sleutel` | Your admin key: at least 24 random characters, a shorter one does not work. Opens the admin screen and the check page. |
 | `ical` | The secret iCal address of your calendar (see `04`). Empty = the page does not look at your calendar. |
-| `data` | The full path to your data folder outside the web folder. Empty = the protected folder `afspraak/data`. |
+| `data` | The full path to your data folder outside the web folder. Empty = the protected folder `data` in the folder of the page. |
 | `smtp` | Your mail server: `host`, `poort` (port, 465 or 587), `beveiliging` (`ssl` for 465, `tls` for 587), `gebruiker` (username, usually your full email address) and `wachtwoord` (password). Empty = the page uses your host's PHP mail(); that sometimes works, but emails then land in spam more often. |
 
 Ideally `geheim.php` also lives outside your web folder. Then fill in the full path at `geheim_pad` in `instellingen.php`. `maak.py` does that for you when you put `geheim_pad` in the answers. Up to version 1.2.2 this path was at the top of `lib.php` (`AF_GEHEIM_PAD`); an update replaces `lib.php`, so copy your path over first.

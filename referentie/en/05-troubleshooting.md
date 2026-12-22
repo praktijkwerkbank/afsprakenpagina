@@ -1,6 +1,6 @@
 # 05 When it does not work
 
-Always open the check page first (`/afspraak/controle.php`). In most cases it already tells you what is wrong. These are the most common problems.
+Always open the check page first (`controle.php` after the address of your page). In most cases it already tells you what is wrong. These are the most common problems.
 
 ## 1. The page shows no times, or "No times available right now"
 - In the admin screen, check the appointment type: are your hours right, and is "How far ahead" not too short?
@@ -14,7 +14,7 @@ Always open the check page first (`/afspraak/controle.php`). In most cases it al
 - Test email arrives, but clients find it in spam? Use your own mail server (SMTP) instead of PHP mail(), and ask your host whether SPF and DKIM are set up for your domain.
 
 ## 3. No reminders go out
-- Almost always: the scheduler (cron job) is not running. The check page shows when it last ran. See steps 6 to 8 of the install guide.
+- Almost always: the scheduler (cron job) is not running. The check page shows when it last ran. See steps 7 to 9 of the install guide.
 - Was the appointment booked less than 24 hours ahead? Then only the 2-hour reminder goes; the confirmation was just sent.
 - Are reminders switched on for this appointment type? Check the admin screen.
 
@@ -23,7 +23,7 @@ Always open the check page first (`/afspraak/controle.php`). In most cases it al
 - Is `geheim.php` outside the web folder? Then check the path at `geheim_pad` in `instellingen.php`. If this happens right after an update from 1.2.2 or older, your path was at the top of the old `lib.php`: copy it over.
 - Does it say "instellingen.php still has example details"? Fill in your own details everywhere it says `example.com`.
 - Does it say "Too many wrong keys"? After ten wrong attempts from the same connection, the right key does not work for fifteen minutes either. Waiting is enough.
-- Does that message keep coming back while you are not entering anything wrong? Then your site is probably behind Cloudflare or another extra layer, so the page sees everyone as the same connection and someone else can lock you out. In the File Manager, delete the file `sleutel-pogingen.json` in your data folder (the folder at `data` in `geheim.php`; if that is empty, `afspraak/data`). This is safe, it only holds counters, and you can log in again straight away. Then ask your host to pass on the real visitor address to PHP (`REMOTE_ADDR`), otherwise it can happen again.
+- Does that message keep coming back while you are not entering anything wrong? Then your site is probably behind Cloudflare or another extra layer, so the page sees everyone as the same connection and someone else can lock you out. In the File Manager, delete the file `sleutel-pogingen.json` in your data folder (the folder at `data` in `geheim.php`; if that is empty, the folder `data` next to `api.php`). This is safe, it only holds counters, and you can log in again straight away. Then ask your host to pass on the real visitor address to PHP (`REMOTE_ADDR`), otherwise it can happen again.
 
 ## 5. You see code, a blank page or "Internal Server Error"
 - The PHP version is too old. Set it to 8.1 or newer in your hosting control panel (Hostinger: "Advanced", "PHP Configuration"; cPanel: "Select PHP Version" or "MultiPHP Manager").

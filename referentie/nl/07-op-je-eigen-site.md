@@ -1,22 +1,22 @@
 # 07. De agenda op je eigen site zetten
 
-Je afsprakenpagina heeft een eigen adres, bijvoorbeeld `https://jouwsite.nl/afspraak/` of `https://afspraak.jouwsite.nl/`. Er zijn drie manieren om hem aan je site te koppelen. Begin bij de eerste: die werkt altijd.
+Je afsprakenpagina heeft een eigen adres, bijvoorbeeld `https://afspraak.jouwsite.nl/`. Er zijn drie manieren om hem aan je site te koppelen. Begin bij de eerste: die werkt altijd.
 
 ## 1. Een knop of link (werkt overal)
-Zet op je site een knop "Plan een afspraak" met als link het adres van je afsprakenpagina. Wil je dat hij meteen een bepaald afspraaktype opent, zet er dan `?s=` met de naam van het type achter, bijvoorbeeld `https://jouwsite.nl/afspraak/?s=kennismaking`.
+Zet op je site een knop "Plan een afspraak" met als link het adres van je afsprakenpagina. Wil je dat hij meteen een bepaald afspraaktype opent, zet er dan `?s=` met de naam van het type achter, bijvoorbeeld `https://afspraak.jouwsite.nl/?s=kennismaking`.
 
 ## 2. De agenda in je pagina, op een site waar je zelf code kunt plaatsen (WordPress en eigen sites)
 Plak deze regel op de plek waar de agenda moet komen. In WordPress gebruik je daarvoor het blok "Aangepaste HTML".
 
 ```html
-<script src="https://jouwsite.nl/afspraak/insluiten.js" async></script>
+<script src="https://afspraak.jouwsite.nl/insluiten.js" async></script>
 ```
 
 De agenda verschijnt op die plek, zonder eigen kop en achtergrond, en groeit mee met de inhoud. Opties:
 - `data-soort="kennismaking"` opent meteen dat afspraaktype.
 - `data-titel="Afspraak maken"` is de naam die een schermlezer voorleest.
 
-Voorbeeld: `<script src="https://jouwsite.nl/afspraak/insluiten.js" data-soort="kennismaking" async></script>`
+Voorbeeld: `<script src="https://afspraak.jouwsite.nl/insluiten.js" data-soort="kennismaking" async></script>`
 
 ## 3. De agenda in je pagina bij Wix, Squarespace of Jimdo
 Deze bouwers laten geen eigen script toe op de pagina zelf, wel een kader. Kies in je bouwer "HTML insluiten" of "Een site insluiten" (bij Wix: Toevoegen, Insluiten, "Een site insluiten") en gebruik het adres met `?in=1` erachter:
