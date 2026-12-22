@@ -19,8 +19,11 @@ Open eerst altijd de controlepagina (`/afspraak/controle.php`). Die zegt in de m
 - Staan er herinneringen aan bij dit afspraaktype? Kijk in het beheerscherm.
 
 ## 4. "De agenda is nog niet ingesteld"
-- `geheim.php` staat niet op de server, of de beheersleutel is korter dan 16 tekens.
-- Staat `geheim.php` buiten de webmap? Controleer dan het pad bij `AF_GEHEIM_PAD` bovenaan `lib.php`.
+- `geheim.php` staat niet op de server, of er staat geen (of een heel korte) beheersleutel in. De sleutel heeft minstens 24 tekens nodig: met een kortere kom je het beheerscherm niet in en werkt de cron-link niet.
+- Staat `geheim.php` buiten de webmap? Controleer dan het pad bij `geheim_pad` in `instellingen.php`. Gebeurt dit net na een update vanaf 1.2.2 of ouder, dan stond je pad bovenaan het oude `lib.php`: zet het over.
+- Staat er "in instellingen.php staan nog voorbeeldgegevens"? Vul dan overal waar `example.com` staat je eigen gegevens in.
+- Staat er "Te vaak een verkeerde sleutel"? Na tien foute pogingen vanaf dezelfde verbinding werkt ook de goede sleutel een kwartier niet. Wachten is genoeg.
+- Komt die melding steeds terug terwijl je zelf niets verkeerd intikt? Dan zit je site waarschijnlijk achter Cloudflare of een andere tussenlaag, waardoor de pagina iedereen voor dezelfde verbinding aanziet en een ander jou kan buitensluiten. Wis in het bestandsbeheer het bestand `sleutel-pogingen.json` in je datamap (de map die bij `data` in `geheim.php` staat; is dat leeg, dan `afspraak/data`). Dat kan geen kwaad, er staan alleen tellers in, en je kunt meteen weer inloggen. Vraag daarna je host om het echte bezoekersadres door te geven aan PHP (`REMOTE_ADDR`), anders kan het opnieuw gebeuren.
 
 ## 5. Je ziet code, een witte pagina of "Internal Server Error"
 - De PHP-versie is te oud. Zet hem in het beheer van je hosting op 8.1 of nieuwer (Hostinger: "Geavanceerd", "PHP-configuratie").
@@ -29,6 +32,7 @@ Open eerst altijd de controlepagina (`/afspraak/controle.php`). Die zegt in de m
 
 ## 6. Een gast ziet "Er komen op dit moment erg veel aanvragen binnen" of "Even rustig aan"
 - De pagina remt als er ongewoon veel geboekt wordt: 3 boekingen per e-mailadres per dag, 8 per verbinding per dag, en 30 per uur of 80 per dag voor alle gasten samen. Bij die laatste rem krijg je zelf een mail en staat er een melding in het beheerscherm.
+- Zit je site achter Cloudflare of een andere tussenlaag, dan kan de pagina alle gasten voor een en dezelfde verbinding aanzien. Dan zijn 8 boekingen per dag voor iedereen samen het maximum. Zie `remmen` in `03`.
 - Kijk in het beheerscherm of het echte mensen zijn. Zijn het nepboekingen, zeg ze dan af; de rem gaat vanzelf weer open (na een uur, uiterlijk na een dag).
 - Zelf iemand inplannen in het beheerscherm kan altijd.
 - Verwacht je echt zoveel boekingen op een dag, dan zet je de aantallen hoger met `remmen` in `instellingen.php` (zie `03`).
@@ -36,5 +40,13 @@ Open eerst altijd de controlepagina (`/afspraak/controle.php`). Die zegt in de m
 
 ## 7. Een gast ziet "Open de link uit je mail opnieuw"
 - De persoonlijke code staat alleen in de link uit de bevestigingsmail. De pagina haalt hem uit de adresbalk, zodat hij niet in statistieken of bij anderen terechtkomt. Wie het adres daarna kopieert of als bladwijzer bewaart, mist de code. Opnieuw op de link in de mail klikken lost het op.
+
+## 8. Er kan niet geboekt worden en je kreeg een mail over een beschadigd bestand
+- Het boeken stopt expres, zodat je afspraken niet overschreven worden.
+- Open in het bestandsbeheer je datamap. Hernoem het beschadigde bestand (bijvoorbeeld `boekingen.json` naar `boekingen-kapot.json`). Kopieer daarna uit de map `kopie` het nieuwste bestand (`boekingen-` met een datum) naar de datamap en noem het `boekingen.json`. Doe hetzelfde bij `soorten.json`.
+- Afspraken van na die kopie staan nog in je mailbox en je agenda. Plan ze opnieuw in via het beheerscherm. Wis het kapotte bestand als alles klopt, want er staan namen en adressen in.
+
+## 9. Iemand vraagt je zijn gegevens te wissen
+- Open het beheerscherm, tabblad Overzicht, en klik onderaan op "Zoek en wis een persoon". De afspraken, de reservekopieën en de regels in het logboek van dat e-mailadres verdwijnen dan. Haal de afspraak ook uit je agenda en de mails uit je mailbox: daar kan de pagina niet bij.
 
 Kom je er niet uit: maak een schermafbeelding van de controlepagina en laat die aan Claude zien.

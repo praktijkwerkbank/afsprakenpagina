@@ -2,7 +2,7 @@
 
 ## Het geheime iCal-adres van je agenda
 
-De pagina leest je agenda alleen, via een geheim adres dat je agenda zelf maakt. Zo ziet hij wanneer je bezet bent. Hij kan niets in je agenda zetten of wijzigen. Deel dit adres met niemand anders.
+De pagina leest je agenda alleen, via een geheim adres dat je agenda zelf maakt. Zo ziet hij wanneer je bezet bent. Hij kijkt hooguit elke paar minuten; is je agenda even onbereikbaar, dan gebruikt hij een stand van hooguit zes uur oud. Zet je zelf net iets in je agenda, dan kan iemand dat moment dus heel soms nog boeken. Het adres moet via https werken. Hij kan niets in je agenda zetten of wijzigen. Deel dit adres met niemand anders.
 
 **Google Agenda** (op een computer)
 1. Open calendar.google.com, klik rechtsboven op het tandwiel en kies "Instellingen".
@@ -44,7 +44,7 @@ Controleer het altijd in de hulppagina van je host (zoek op "SMTP-instellingen")
 
 ## De datamap
 
-In de datamap staan de boekingen, de afspraaktypes uit het beheerscherm, het logboek van mislukte mails en de tijdstempel van de planner.
+In de datamap staan de boekingen, de afspraaktypes uit het beheerscherm, het logboek van mislukte mails, de tijdstempel van de planner en de map `kopie`. In `kopie` zet de planner elke dag een reservekopie van je afspraken en afspraaktypes; die blijft een week staan. Raakt een bestand beschadigd, dan stopt het boeken, krijg je een mail en zet je de nieuwste kopie terug (zie `05`, punt 8). Neem de datamap ook mee in de back-up van je host.
 
 - **Het beste:** een map naast je webmap, bijvoorbeeld `/home/<gebruiker>/domains/<site>/afspraak-data`. Niemand kan die via internet openen. Vul het pad in bij `data` in `geheim.php`.
 - **Als dat niet kan:** laat `data` leeg. De pagina maakt dan `afspraak/data` met een bestand `.htaccess` dat bezoekers buiten houdt. Dat werkt op hosts met Apache of LiteSpeed (de meeste). Op een host met alleen nginx werkt `.htaccess` niet; de controlepagina ziet dat en zet het punt op rood. Kies dan toch een map buiten de webmap, of vraag je host hoe je een map afschermt.

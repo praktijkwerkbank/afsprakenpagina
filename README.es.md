@@ -19,7 +19,7 @@ Hosting con PHP 8 (casi todos), acceso al panel de tu hosting, tu calendario (Go
 - Una página de reservas en tu propio dominio, con tu color y tu foto.
 - Recordatorios por defecto 24 horas y 2 horas antes, un mensaje posterior si quieres, y un enlace personal para cambiar o cancelar.
 - Una pantalla de gestión y una página de revisión que dice con palabras sencillas si todo funciona.
-- Si lo necesitas: un calendario para varios negocios, sin reservas dobles.
+- Si lo necesitas: un calendario para varios negocios: cada horario de la página se da una sola vez. Con tu calendario conectado, la página también se salta los momentos en que estás ocupado; un cambio que acabas de hacer ahí puede tardar unos minutos en contar.
 
 ## No incluye
 

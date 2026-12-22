@@ -2,7 +2,7 @@
 
 ## The secret iCal address of your calendar
 
-The page only reads your calendar, through a secret address your calendar creates itself. That is how it knows when you are busy. It cannot add or change anything in your calendar. Share this address with nobody else.
+The page only reads your calendar, through a secret address your calendar creates itself. That is how it knows when you are busy. It looks at most once every few minutes; if your calendar cannot be reached for a while, it uses a copy of at most six hours old. So if you only just added something yourself, someone may very occasionally still book that time. The address must work over https. It cannot add or change anything in your calendar. Share this address with nobody else.
 
 **Google Calendar** (on a computer)
 1. Open calendar.google.com, click the gear icon top right and choose "Settings".
@@ -43,7 +43,7 @@ Always check your host's help page (search for "SMTP settings"): hosts change th
 
 ## The data folder
 
-The data folder holds the bookings, the appointment types from the admin screen, the log of failed emails and the scheduler's timestamp.
+The data folder holds the bookings, the appointment types from the admin screen, the log of failed emails, the scheduler's timestamp and the folder `kopie`. Every day the scheduler puts a backup copy of your appointments and appointment types in `kopie`; it stays for a week. If a file gets damaged, booking stops, you get an email and you put back the newest copy (see `05`, point 8). Include the data folder in your host's backup too.
 
 - **Best:** a folder next to your web folder, for example `/home/<user>/domains/<site>/afspraak-data`. Nobody can open it over the internet. Fill in the path at `data` in `geheim.php`.
 - **If that is not possible:** leave `data` empty. The page then creates `afspraak/data` with an `.htaccess` file that keeps visitors out. That works on hosts with Apache or LiteSpeed (most of them). On a host with only nginx, `.htaccess` does not work; the check page detects that and shows it in red. Then choose a folder outside the web folder after all, or ask your host how to protect a folder.

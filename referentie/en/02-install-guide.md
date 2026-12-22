@@ -36,9 +36,9 @@ Claude asks the questions one by one (see `01`). Keep your calendar and mailbox 
 - **If not:** if you do not know something (for example your mail server), just say so. Claude works it out with you or leaves it empty for now.
 
 ### Step 2. Claude builds your page (2 min)
-Claude fills in everything and gives you a zip file `afspraak.zip` and your **admin key**.
-- **Do now:** save the admin key in your password manager (or a note only you can see). It opens your admin screen.
-- **Works:** the zip file is on your computer, usually in Downloads.
+Claude fills in everything and gives you two things: the zip file `afspraak.zip` (the page, without secrets) and a separate file `geheim.php`. `geheim.php` holds your **admin key** and your secret calendar address.
+- **Do now:** open `geheim.php` on your computer with Notepad (Windows) or TextEdit (Mac). Copy what is between the quotes after `'sleutel' =>` into your password manager. That key opens your admin screen. Share this file with nobody and never put it in a zip.
+- **Works:** both files are on your computer and your key is saved.
 - **If not:** if Claude cannot create files, you get them one by one as text. Claude tells you the name of each file.
 
 ### Step 3. Log in to your hosting (2 min)
@@ -53,7 +53,13 @@ Log in to your hosting control panel and open the **File Manager**.
 
 ### Step 4. Upload the folder (5 min)
 Open your web folder (`public_html`). Click "Upload" and choose `afspraak.zip`. Then right-click the zip file and choose "Extract".
-- **Works:** your web folder now has a folder `afspraak` with, among others, `index.html`, `api.php` and a folder `beheer`. Open `https://yoursite.com/afspraak/` in your browser: you see your page (there may still be a message; we fix that in steps 6 and 8).
+
+Then do these three things, in this order:
+1. **Delete `afspraak.zip`** from `public_html` (right-click, "Delete"). Anyone who guesses the name can download anything in your web folder.
+2. Open the `afspraak` folder and upload the separate file `geheim.php` there, next to `api.php`.
+3. Right-click `geheim.php`, choose "Edit" and fill in your mailbox password yourself at `wachtwoord`, between the quotes. Do not paste it in the chat. If your password contains a `'` or a `\`, put a `\` in front of it. Save.
+
+- **Works:** your web folder now has a folder `afspraak` with, among others, `index.html`, `api.php` and a folder `beheer`, and `afspraak.zip` is gone. Open `https://yoursite.com/afspraak/` in your browser: you see your page (there may still be a message; we fix that in steps 6 and 8).
 - **If not:**
   - Files ended up in `afspraak/afspraak/`? Move the inner folder one level up.
   - Cannot extract? Unzip on your computer and upload the `afspraak` folder as a whole.
@@ -62,7 +68,7 @@ Open your web folder (`public_html`). Click "Upload" and choose `afspraak.zip`. 
 
 ### Step 5. Put the data folder somewhere safe (5 min)
 Bookings (names, email addresses) go into a **data folder**. It belongs outside your web folder, so nobody can open it over the internet.
-- **Do:** in the File Manager, go one level up, to the folder that contains `public_html`. Create a new folder `afspraak-data` there. Claude then asks for the full path (shown at the top of the File Manager, for example `/home/u123456789/domains/yoursite.com/afspraak-data`) and puts it in `geheim.php` under `data`. Upload `geheim.php` again.
+- **Do:** in the File Manager, go one level up, to the folder that contains `public_html`. Make sure you are really out of `public_html`, also when your page is on a subdomain. Create a new folder `afspraak-data` there. Claude then asks for the full path (shown at the top of the File Manager, for example `/home/u123456789/domains/yoursite.com/afspraak-data`) and tells you which line to put at `data` in `geheim.php` on the server (right-click, "Edit").
 - **Not possible** (some hosts do not let you outside the web folder): skip this step. The page then creates a protected folder `afspraak/data` itself. The check page tests that it is really closed.
 - **Works:** in step 6, "Data folder" is green.
 

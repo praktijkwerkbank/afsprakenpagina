@@ -1,23 +1,23 @@
 {
   "taal": "nl",
   "tijdzone": "Europe/Amsterdam",
-  "pagina_url": "https://praktijkdebries.nl/afspraak/",
+  "pagina_url": "https://example.com/afspraak/",
   "naam": "Anouk de Bries",
   "voornaam": "Anouk",
-  "email": "info@praktijkdebries.nl",
-  "agenda_email": "info@praktijkdebries.nl",
+  "email": "info@example.com",
+  "agenda_email": "info@example.com",
   "over_mij": "Psycholoog in Utrecht",
-  "foto": "https://praktijkdebries.nl/wp-content/uploads/anouk.jpg",
+  "foto": "https://example.com/wp-content/uploads/anouk.jpg",
   "afsluiting": "",
   "accent": "#2F6F5E",
-  "vergaderlink": "https://zoom.us/j/1234567890",
+  "vergaderlink": "https://example.com/mijn-vergaderlink",
   "vergader_naam": "Zoom",
   "bedrijf": {
     "naam": "Praktijk De Bries",
     "afzender_naam": "Anouk van Praktijk De Bries",
-    "site": "https://praktijkdebries.nl/",
-    "privacy": "https://praktijkdebries.nl/privacy/",
-    "voet": "Praktijk De Bries, praktijkdebries.nl"
+    "site": "https://example.com/",
+    "privacy": "https://example.com/privacy/",
+    "voet": "Praktijk De Bries, example.com"
   },
   "rooster": [
     {"dag": 2, "van": "09:00", "tot": "17:00"},
@@ -49,11 +49,10 @@
       "nabericht": {"aan": true, "uren_na": 3, "onderwerp": "Fijn dat je er was, {voornaam}", "tekst": "Hoi {voornaam},\n\nDank je wel voor de sessie van vandaag. Neem rustig de tijd om het te laten landen."}
     }
   ],
-  "ical": "https://calendar.google.com/calendar/ical/.../private-.../basic.ics",
-  "smtp_host": "smtp.hostinger.com",
+  "ical": "https://example.com/geheim-agenda-adres.ics",
+  "smtp_host": "smtp.example.com",
   "smtp_poort": 465,
-  "smtp_gebruiker": "info@praktijkdebries.nl",
-  "smtp_wachtwoord": "",
-  "data_pad": "/home/u123456789/domains/praktijkdebries.nl/afspraak-data",
+  "smtp_gebruiker": "info@example.com",
+  "data_pad": "/home/gebruiker/domains/example.com/afspraak-data",
   "geheim_pad": ""
 }

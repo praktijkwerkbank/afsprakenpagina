@@ -24,6 +24,7 @@
   } catch (e) {}
   try { if (mijnCode) sessionStorage.setItem('af-b', mijnCode); else if (q.get('mijn')) mijnCode = sessionStorage.getItem('af-b') || ''; } catch (e) {}
   var codeKwijt = !mijnCode && !!q.get('mijn');   /* het opgeschoonde adres in een ander tabblad of als bladwijzer */
+  var vanBeheer = q.get('beheer') === '1';       /* geopend met de knop Verzetten in het beheerscherm: de tijdzone van de gast blijft staan */
   var mijnTz = 'Europe/Amsterdam';
   try { mijnTz = Intl.DateTimeFormat().resolvedOptions().timeZone || mijnTz; } catch (e) {}
   var S = { soorten: [], soort: null, dagen: {}, maand: null, dag: null, start: null, boeking: null, verzet: false, pagina: null, merk: null, teksten: {}, locale: 'nl-NL' };
@@ -61,6 +62,8 @@
   function dagSleutel(ts) { var p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: mijnTz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ts * 1000)).forEach(function (x) { p[x.type] = x.value; }); return p.year + '-' + p.month + '-' + p.day; }
   function tzRegel() { return S.pagina && mijnTz === S.pagina.tijdzone ? null : h('p', { class: 'af-klein', text: T('Tijden staan in jouw tijdzone ({zone}).', { zone: mijnTz.replace(/_/g, ' ') }) }); }
   function fout(tekst) { return h('p', { class: 'af-fout', role: 'alert', text: tekst || '' }); }
+  /* Een link binnen deze pagina houdt het ingesloten kader vast (in=1), anders groeit het niet meer mee. */
+  function eigenLink(p) { return '?' + p + (ingesloten ? '&in=1' : ''); }
   function bron() { var uit = []; ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { if (q.get(k)) uit.push(k.slice(4) + '=' + q.get(k)); }); return uit.join(' '); }
 
   // ── taal, stijl en merk ─────────────────────────────────────────────────────
@@ -206,13 +209,13 @@
     toon(h('h2', { text: T('Je afspraak staat') }), kader(b.start),
       h('p', { class: 'af-sub', text: mailOk ? T('Ik heb een bevestiging gestuurd naar {adres}, met een uitnodiging voor je agenda. Zie je hem niet, kijk dan ook bij ongewenste mail.', { adres: email }) : T('De afspraak staat vast, maar de bevestigingsmail kon niet weg. Bewaar deze pagina; ik mail je zelf nog.') }),
       h('p', { class: 'af-sub', text: plekZin(b) }),
-      h('p', { class: 'af-klein' }, T('Komt het toch niet uit?') + ' ', h('a', { href: '?b=' + b.token, text: T('Verzet of annuleer je afspraak') })));
+      h('p', { class: 'af-klein' }, T('Komt het toch niet uit?') + ' ', h('a', { href: eigenLink('b=' + b.token), text: T('Verzet of annuleer je afspraak') })));
   }
 
   // ── bestaande afspraak ──────────────────────────────────────────────────────
   function toonBeheer() {
     var b = S.boeking, kop, tekst = '', knoppen = null, extra = null;
-    if (b.status !== 'actief') { kop = T('Deze afspraak is geannuleerd'); tekst = T('Wil je een nieuw moment kiezen?'); knoppen = h('div', { class: 'af-knoppen' }, h('a', { class: 'af-knop-rustig', href: '?s=' + b.soort_slug, text: T('Kies een nieuw moment') })); }
+    if (b.status !== 'actief') { kop = T('Deze afspraak is geannuleerd'); tekst = T('Wil je een nieuw moment kiezen?'); knoppen = h('div', { class: 'af-knoppen' }, h('a', { class: 'af-knop-rustig', href: eigenLink('s=' + b.soort_slug), text: T('Kies een nieuw moment') })); }
     else if (b.voorbij) kop = T('Deze afspraak is al geweest');
     else {
       kop = T('Je afspraak'); tekst = plekZin(b).replace(T(' De link staat in je bevestiging.'), '');
@@ -227,7 +230,8 @@
     var melding = fout(''), knop = h('button', { type: 'button', class: 'af-knop' }, T('Verzet de afspraak'));
     knop.addEventListener('click', function () {
       knop.disabled = true;
-      api({ a: 'verzet', token: S.boeking.token, start: S.start, tijdzone: mijnTz }).then(function (r) {
+      var vraag = { a: 'verzet', token: S.boeking.token, start: S.start }; if (!vanBeheer) vraag.tijdzone = mijnTz;
+      api(vraag).then(function (r) {
         if (r.ok) { S.boeking = r.boeking; S.verzet = false; toon(h('h2', { text: T('De afspraak is verzet') }), kader(r.boeking.start), h('p', { class: 'af-sub', text: T('Je krijgt een nieuwe bevestiging in je mail.') })); return; }
         knop.disabled = false; melding.textContent = r.fout || T('Er ging iets mis. Probeer het zo nog eens.');
       });
@@ -257,7 +261,7 @@
   } else if (mijnCode) {
     api({ a: 'boeking', token: mijnCode }).then(function (r) {
       if (!r.ok) { toon(h('h2', { text: T('Deze afspraak is niet gevonden') }), h('p', { class: 'af-sub', text: r.fout || T('Controleer de link in je mail.') })); return; }
-      S.boeking = r.boeking; document.getElementById('af-titel').textContent = r.boeking.soort_naam; document.getElementById('af-lead').textContent = '';
+      S.boeking = r.boeking; zetMerk(r.boeking.merk); document.getElementById('af-titel').textContent = r.boeking.soort_naam; document.getElementById('af-lead').textContent = '';
       toonBeheer();
     });
   } else {

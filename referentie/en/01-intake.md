@@ -34,6 +34,6 @@ Then mention the defaults and only ask whether they are fine:
 
 16. **Which calendar do you use?** Google, Outlook or Apple. Help them find the secret iCal address with `04`. (`ical`) Without it the page cannot see their other appointments.
 17. **Where is your website hosted?** For example Hostinger, SiteGround, IONOS, GoDaddy, Bluehost. That decides the steps in `02`.
-18. **Where is your mailbox?** Find the mail server with `04` (`smtp_host`, `smtp_poort`). The mailbox password goes into `geheim.php`; if you cannot create files, ask the user to put it there themselves, or let them paste it and never repeat it. Gmail and Google Workspace need an app password (see `04`).
+18. **Where is your mailbox?** Find the mail server with `04` (`smtp_host`, `smtp_poort`). Do **not** ask for the mailbox password: it does not belong in the chat or in `antwoorden.json`. `maak.py` leaves the field empty and the user fills it in themselves in `geheim.php` (step 4 of `02`). Gmail and Google Workspace need an app password (see `04`).
 19. **Do you want more than one business on the same calendar?** Only if the user brings it up or mentions two brands. Per business: name, website, contact address, privacy link, footer. (`bedrijven`)
 20. **Do you have a privacy policy on your site?** If yes, its address. If no, help write a paragraph with `06`. (`bedrijf.privacy`)

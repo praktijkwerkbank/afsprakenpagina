@@ -55,6 +55,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .af-tijden{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
 .af-tijd{min-height:48px;border-radius:12px;border:1px solid var(--lijn);background:var(--vlak);font-weight:600;cursor:pointer}
 .af-tijd:hover{border-color:var(--accent)}
+.af-paneel h2+.af-kader{margin-top:18px}
 .af-kader{border-radius:var(--r);padding:14px 16px;background:var(--vlak);border:1px solid var(--lijn);margin:0 0 20px}
 .af-form{display:grid;gap:16px}
 .af-veld{display:grid;gap:6px}

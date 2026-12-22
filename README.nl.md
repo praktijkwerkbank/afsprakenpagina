@@ -19,7 +19,7 @@ Hosting met PHP 8 (bijna elke host), toegang tot het beheer van je hosting, je a
 - Een afsprakenpagina op je eigen domein, in je eigen kleur, met je foto.
 - Standaard een herinnering 24 uur en 2 uur vooraf, als je wilt een bericht na afloop, en een persoonlijke link om te verzetten of te annuleren.
 - Een beheerscherm en een controlepagina die in gewone taal laat zien of alles werkt.
-- Als je dat nodig hebt: een agenda voor meerdere bedrijven, zonder dubbele boekingen.
+- Als je dat nodig hebt: een agenda voor meerdere bedrijven: een moment op de pagina gaat maar een keer weg. Met je agenda gekoppeld slaat de pagina ook de momenten over waarop je bezet bent; iets wat je daar net hebt gewijzigd, telt soms pas na een paar minuten mee.
 
 ## Niet inbegrepen
 

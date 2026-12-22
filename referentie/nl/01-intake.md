@@ -34,6 +34,6 @@ Noem daarna de standaarden en vraag alleen of ze goed zijn:
 
 16. **Welke agenda gebruik je?** Google, Outlook of Apple. Help met het geheime iCal-adres volgens `04`. (`ical`) Zonder dit adres ziet de pagina je andere afspraken niet.
 17. **Bij welke partij staat je website (je hosting)?** Bijvoorbeeld Hostinger, TransIP, one.com, Strato, IONOS. Dat bepaalt het stappenplan in `02`.
-18. **Bij welke partij staat je mailbox?** Zoek met `04` de mailserver (`smtp_host`, `smtp_poort`). Het wachtwoord van de mailbox komt in `geheim.php`; vraag de gebruiker het daar zelf in te zetten als je geen bestanden kunt maken, of laat het in de chat plakken en herhaal het nooit. Gmail en Google Workspace vragen een app-wachtwoord (zie `04`).
+18. **Bij welke partij staat je mailbox?** Zoek met `04` de mailserver (`smtp_host`, `smtp_poort`). Vraag **niet** om het wachtwoord van de mailbox: dat hoort niet in de chat en niet in `antwoorden.json`. `maak.py` laat het veld leeg en de gebruiker vult het zelf in `geheim.php` in (stap 4 van `02`). Gmail en Google Workspace vragen een app-wachtwoord (zie `04`).
 19. **Wil je meer dan een bedrijf op dezelfde agenda?** Alleen als de gebruiker er zelf over begint, of als je twee merken hoort. Per bedrijf: naam, website, contactadres, privacylink, voettekst. (`bedrijven`)
 20. **Heb je een privacyverklaring op je site?** Zo ja, het adres. Zo nee: help er een alinea voor schrijven met `06`. (`bedrijf.privacy`)

@@ -2,7 +2,7 @@
 
 ## La dirección iCal secreta de tu calendario
 
-La página solo lee tu calendario, a través de una dirección secreta que crea tu propio calendario. Así sabe cuándo estás ocupada u ocupado. No puede añadir ni cambiar nada en tu calendario. No compartas esta dirección con nadie más.
+La página solo lee tu calendario, a través de una dirección secreta que crea tu propio calendario. Así sabe cuándo estás ocupada u ocupado. La mira como mucho cada pocos minutos; si tu calendario no responde durante un rato, usa una copia de seis horas como máximo. Si acabas de añadir algo tú, muy de vez en cuando alguien todavía puede reservar ese momento. La dirección tiene que funcionar por https. No puede añadir ni cambiar nada en tu calendario. No compartas esta dirección con nadie más.
 
 **Google Calendar** (en un ordenador)
 1. Abre calendar.google.com, haz clic en la rueda dentada arriba a la derecha y elige "Configuración".
@@ -43,7 +43,7 @@ Compruébalo siempre en la ayuda de tu hosting (busca "configuración SMTP"): a 
 
 ## La carpeta de datos
 
-En la carpeta de datos están las reservas, los tipos de cita de la pantalla de gestión, el registro de correos fallidos y la hora de la última ejecución del programador.
+En la carpeta de datos están las reservas, los tipos de cita de la pantalla de gestión, el registro de correos fallidos, la hora de la última ejecución del programador y la carpeta `kopie`. En `kopie` el programador guarda cada día una copia de seguridad de tus citas y tipos de cita; se queda una semana. Si un archivo se daña, las reservas se paran, recibes un correo y restauras la copia más reciente (mira `05`, punto 8). Incluye también la carpeta de datos en la copia de seguridad de tu hosting.
 
 - **Lo mejor:** una carpeta junto a tu carpeta web, por ejemplo `/home/<usuario>/domains/<web>/afspraak-data`. Nadie puede abrirla por internet. Pon la ruta en `data`, dentro de `geheim.php`.
 - **Si no se puede:** deja `data` vacío. La página crea entonces `afspraak/data` con un archivo `.htaccess` que deja fuera a las visitas. Eso funciona en hostings con Apache o LiteSpeed (la mayoría). En un hosting solo con nginx, `.htaccess` no funciona; la página de revisión lo detecta y lo pone en rojo. Entonces elige al final una carpeta fuera de la carpeta web, o pregunta a tu hosting cómo proteger una carpeta.

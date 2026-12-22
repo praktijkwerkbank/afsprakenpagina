@@ -15,6 +15,7 @@ There are two settings files. `maak.py` fills in both; later you change them in 
 | `over_mij` | One line under your name on the page. |
 | `kleuren` | **Only your accent colour**: `accent` for buttons and the selected day, `accent_tekst` for the text on those buttons (white on a dark colour, dark on a light one). The background stays a calm, cool light tone with white panels; you do not change that in the settings. Put your own brand colour here. |
 | `vergaderlink`, `vergader_naam` | Your fixed video call link (Zoom, Google Meet, Teams) and what it is called on the page. |
+| `geheim_pad` | Where `geheim.php` is on the server, for example `/home/user/geheim.php`. Empty = in the `afspraak` folder, next to `lib.php`. It stays in place when you update the page. |
 | `merken`, `standaard_merk` | Your business or businesses. Per business: name, sender name, contact address, website, privacy link, footer. With one business you see nothing of this. With two or more you choose the business per appointment type, and the list of a second business opens with `?m=<key>`. |
 | `herinneringen_standaard` | Reminders for every appointment type: by default 24 and 2 hours before. |
 | `max_afspraken_per_dag` | At most this many appointments a day, across all types. `null` = no maximum. |
@@ -28,7 +29,7 @@ These two are not in the file and do not have to be. Without them the defaults a
 | Setting | What it does |
 |---|---|
 | `'logo' => 'https://...'` inside a business under `merken` | Your logo above every email, 150 pixels wide. Without a logo it shows the name of your business with a dot in your accent colour. |
-| `'remmen' => [...]` | The limits against abuse: `per_email_per_dag` (3 per email address per day), `per_verbinding_per_dag` (8 per connection per day), `gasten_per_uur` (30 for all guests per hour) and `gasten_per_dag` (80 per day). Above those numbers a guest is asked to email you. Only raise them if you really expect that many bookings in a day. What you book in yourself in the admin screen does not count. |
+| `'remmen' => [...]` | The limits against abuse: `per_email_per_dag` (3 per email address per day), `per_verbinding_per_dag` (8 per connection per day), `gasten_per_uur` (30 for all guests per hour) and `gasten_per_dag` (80 per day). Above those numbers a guest is asked to email you. Only raise them if you really expect that many bookings in a day. What you book in yourself in the admin screen does not count. If your site sits behind Cloudflare or another extra layer, every visitor may have the same address for the page, and `per_verbinding_per_dag` then applies to all guests together. The check page warns you about that. Ask your host to pass on the real visitor address, or set this number equal to `gasten_per_dag`. That second option only helps for bookings: the limit on wrong admin keys then also applies to everyone together, so a stranger can lock you out for fifteen minutes (see `05`, point 4). |
 
 Breaks overlap: between two appointments there is the larger of the two breaks, not the sum. With 10 minutes before and 10 minutes after, there are 10 minutes between two appointments.
 
@@ -36,12 +37,12 @@ Breaks overlap: between two appointments there is the larger of the two breaks, 
 
 | Setting | What it does |
 |---|---|
-| `sleutel` | Your admin key: at least 24 random characters. Opens the admin screen and the check page. |
+| `sleutel` | Your admin key: at least 24 random characters, a shorter one does not work. Opens the admin screen and the check page. |
 | `ical` | The secret iCal address of your calendar (see `04`). Empty = the page does not look at your calendar. |
 | `data` | The full path to your data folder outside the web folder. Empty = the protected folder `afspraak/data`. |
 | `smtp` | Your mail server: `host`, `poort` (port, 465 or 587), `beveiliging` (`ssl` for 465, `tls` for 587), `gebruiker` (username, usually your full email address) and `wachtwoord` (password). Empty = the page uses your host's PHP mail(); that sometimes works, but emails then land in spam more often. |
 
-Ideally `geheim.php` also lives outside your web folder. Then fill in the full path at `AF_GEHEIM_PAD` at the top of `lib.php`. `maak.py` does that for you when you fill in `geheim_pad`.
+Ideally `geheim.php` also lives outside your web folder. Then fill in the full path at `geheim_pad` in `instellingen.php`. `maak.py` does that for you when you put `geheim_pad` in the answers. Up to version 1.2.2 this path was at the top of `lib.php` (`AF_GEHEIM_PAD`); an update replaces `lib.php`, so copy your path over first.
 
 ## Changing texts
 

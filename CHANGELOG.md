@@ -1,5 +1,51 @@
 # Changelog
 
+## 1.2.3 (22 december 2026)
+
+**Heb je de pagina al live? Doe dan eerst dit:**
+1. Kijk in het bestandsbeheer van je hosting of `afspraak.zip` nog in je webmap staat en wis hem. In die zip zat ook `geheim.php`, en de oude handleiding zei niet dat hij weg moest. Heeft hij er gestaan, maak dan een nieuwe beheersleutel, een nieuw mailwachtwoord en een nieuw geheim agenda-adres.
+2. Staat jouw `geheim.php` buiten de webmap, neem dan het pad bovenaan je oude `lib.php` (`AF_GEHEIM_PAD`) over als `'geheim_pad' => '...',` in `instellingen.php`, voordat je `lib.php` vervangt.
+3. De beheersleutel heeft nu minstens 24 tekens nodig en het agenda-adres gaat alleen nog over https. Met een nieuwe sleutel hoort ook een nieuwe cron-link.
+4. Vervang daarna alle bestanden van `afspraak/`, behalve `instellingen.php` en `geheim.php`, en open `controle.php`.
+
+Wat er hersteld is:
+
+- **Geen geheimen meer in de zip.** `maak.py` maakt de zip zelf, zonder `geheim.php`. Dat bestand gaat los naar de server. Het stappenplan laat je de zip wissen en de controlepagina wordt rood als hij er nog staat.
+- **Herinneringen gaan echt weg zonder mailserver.** De planner schreef ze op de opdrachtregel als bestand weg en meldde toch dat ze verstuurd waren.
+- **Een mislukte herinnering wordt opnieuw geprobeerd**, hooguit vijf keer.
+- **Een vreemde tijdzone houdt geen mails meer tegen.** Stuurde iemand bij het boeken `+01:00` mee in plaats van een plaatsnaam, dan kreeg niemand een bevestiging en stopte de planner halverwege, zodat andere gasten hun herinnering misten. Zo'n tijdzone wordt nu die van je praktijk, en een mail die niet lukt houdt de andere niet meer tegen.
+- **De controlepagina toont de laatste keer van de planner in jouw tijdzone**, niet in die van de server.
+- **Geen webadres of e-mailadres meer in de naam van een gast**, en hooguit 8 mails per dag naar een adres door boeken, verzetten en afzeggen.
+- **De controlepagina geeft geen onterecht groen meer** bij een doorverwijzing of bij een datamap in de webmap van een ander domein, en geen onterecht oranje bij een map die er alleen op lijkt.
+- **Een beschadigd boekingenbestand wordt niet meer overschreven.** Het boeken stopt, je krijgt een mail, en de planner bewaart elke dag een kopie (een week lang).
+- **Gegevens van iemand wissen** kan nu onderaan het overzicht in het beheerscherm. Het logboek bewaart geen adressen meer en gaat na 30 dagen weg.
+- **Het netwerkkenmerk van een gast** wordt na een dag gewist en komt niet in de dagelijkse reservekopie. De voorbeeldtekst voor je privacyverklaring noemt nu alles wat bewaard blijft en belooft niet meer dat je agenda vanzelf leegloopt.
+- **Je agenda wordt beter gelezen**: wekelijkse reeksen met een zondag, verplaatste losse keren, "de laatste werkdag van de maand" en tijdzones uit Outlook. Is de agenda niet te lezen, dan telt hij als onbereikbaar en niet als leeg.
+- **Een trage agenda legt je site niet meer stil**: er haalt er een tegelijk op en een mislukking wordt een minuut onthouden.
+- **Verzetten rekent met de duur van de afspraak zelf**, ook als je het afspraaktype daarna korter maakte. Het kan ook als je het type hebt uitgezet.
+- **Een tekst met `<`** (zoals een hartje `<3`) blijft heel.
+- **Het beheerscherm** toont geen bericht na afloop meer als gepland als het nooit weggaat.
+- **Een rem op het raden van de beheersleutel**: na tien foute pogingen een kwartier wachten. Bewaart je browser nog een oude sleutel, dan telt elke keer openen als een poging. Sluit een ander je zo buiten, dan staat in de melding en in `05` hoe je er meteen weer in komt.
+- **De controlepagina wordt rood** als je een mailserver hebt ingevuld maar het wachtwoord nog leeg is.
+- **Rare of te grote invoer** krijgt een gewone melding, zonder serverpad.
+- **Voorbeeldgegevens** gebruiken nu example.com, en zolang die erin staan kan er niet geboekt worden.
+- **Cloudflare en andere tussenlagen**: de controlepagina waarschuwt dat alle gasten dan voor een verbinding kunnen tellen, en dat een vreemde je dan een kwartier uit het beheer kan houden.
+- **`maak.py`** controleert alles voordat er iets geschreven wordt, legt elke fout in een gewone zin uit, overschrijft nooit een bestaande map, drukt de beheersleutel niet af en vraagt niet meer om je mailwachtwoord.
+- **`geheim_pad`** staat in `instellingen.php`, zodat het blijft staan als je de pagina bijwerkt.
+- **`test.php`** werkt nu ook op een eigen gebouwde map, raakt je datamap niet aan en ruimt alles op. Er zijn nu 331 tests in drie talen, ook van `api.php` zelf.
+- **Verzet jij een afspraak via het beheerscherm, dan houdt de gast zijn eigen tijdzone.** Eerst kreeg een gast in een ander land de mails daarna in jouw tijd, zonder dat het erbij stond. Verandert de tijdzone op een andere manier, dan staat in elke mail de plaats bij de tijd.
+- **Een praktijknaam van alleen cijfers**, zoals 360, laat je afspraaktypes gewoon zien in het beheerscherm.
+- **Het ingesloten kader** groeit ook mee als de gast na het boeken op verzetten of annuleren klikt.
+- **Eigen begintijden**, bijvoorbeeld elke 90 minuten, blijven staan als je een afspraaktype bewaart.
+- **Meer dan acht vragen of een te lange tekst** bij een afspraaktype krijgt meteen een melding in `maak.py`. Eerst viel het te veel stil weg zodra je het type bewaarde.
+- **Een vreemde waarde in je agenda** legt het boeken niet meer stil: de laatst bewaarde stand blijft dan hooguit zes uur in gebruik.
+- **`maak.py`** geeft ook een gewone zin als het bedrijf van een afspraaktype geen tekst is.
+- **Teksten**: de uitleg zegt eerlijk wat de grenzen van de agendakoppeling zijn, en noemt nog maar een DNS-record: dat van het subdomein.
+- `SKILL.md` en `BOUWPAKKET.md`: de vier regels om je site heel te houden (eigen subdomein, alleen toegang tot die map, eerst een backup, voorzichtig met DNS).
+- **Een boeking ver in de toekomst legt de pagina niet meer stil.** Een vreemde kon een datum over honderden jaren meesturen, en dan werd eerst je hele agenda tot die datum uitgerekend. Zo'n aanvraag wordt nu meteen geweigerd.
+- **De link uit de mail om te verzetten of annuleren** toont nu ook bovenaan je praktijknaam en onderaan je contactadres en privacyverklaring. Dat geldt ook als de link niet klopt.
+- Kleinigheden: gelijke versienummers van het opmaakbestand, ruimte onder de kop na het boeken, en geen melding meer op PHP 8.5.
+
 ## 1.2.2 (13 december 2026)
 
 - Nieuw: `BOUWPAKKET.md` (nl, en, es) over wat de skill is, dat hij komt zoals hij is en wie waarvoor verantwoordelijk is, en `SECURITY.md`. Claude vat dat samen en vraagt je te bevestigen voordat hij bouwt.

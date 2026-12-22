@@ -19,8 +19,11 @@ Abre siempre primero la página de revisión (`/afspraak/controle.php`). En la m
 - ¿Este tipo de cita tiene recordatorios activados? Míralo en la pantalla de gestión.
 
 ## 4. "El calendario aún no está configurado"
-- `geheim.php` no está en el servidor, o la clave de administración tiene menos de 16 caracteres.
-- ¿`geheim.php` está fuera de la carpeta web? Entonces revisa la ruta en `AF_GEHEIM_PAD`, al principio de `lib.php`.
+- `geheim.php` no está en el servidor, o no tiene clave de administración (o tiene una muy corta). La clave necesita al menos 24 caracteres: con una más corta no puedes abrir la pantalla de gestión y el enlace de cron no funciona.
+- ¿`geheim.php` está fuera de la carpeta web? Entonces revisa la ruta en `geheim_pad`, dentro de `instellingen.php`. Si ocurre justo después de actualizar desde la 1.2.2 o anterior, tu ruta estaba al principio del `lib.php` antiguo: cópiala.
+- ¿Pone "instellingen.php todavía tiene datos de ejemplo"? Pon tus propios datos donde aparezca `example.com`.
+- ¿Pone "Demasiadas claves incorrectas"? Después de diez intentos fallidos desde la misma conexión, tampoco la clave correcta funciona durante quince minutos. Basta con esperar.
+- ¿El mensaje vuelve una y otra vez aunque tú no escribas nada mal? Entonces tu web probablemente está detrás de Cloudflare u otra capa intermedia, la página ve a todo el mundo como la misma conexión y otra persona puede dejarte fuera. En el administrador de archivos, borra el archivo `sleutel-pogingen.json` de tu carpeta de datos (la carpeta que aparece en `data`, dentro de `geheim.php`; si está vacío, `afspraak/data`). No pasa nada, solo contiene contadores, y puedes volver a entrar enseguida. Después pide a tu hosting que pase a PHP la dirección real de la visita (`REMOTE_ADDR`); si no, puede volver a ocurrir.
 
 ## 5. Ves código, una página en blanco o "Internal Server Error"
 - La versión de PHP es demasiado antigua. Ponla en 8.1 o superior en el panel de tu hosting (Hostinger: "Avanzado", "Configuración de PHP"; cPanel: "Seleccionar versión de PHP" o "MultiPHP Manager").
@@ -29,6 +32,7 @@ Abre siempre primero la página de revisión (`/afspraak/controle.php`). En la m
 
 ## 6. Un cliente ve "Ahora mismo están llegando muchas solicitudes" o "Un momento, por favor"
 - La página frena cuando llegan más reservas de lo normal: 3 reservas por correo electrónico al día, 8 por conexión al día, y 30 por hora u 80 al día entre todos los clientes. Cuando salta ese último límite recibes un correo, y la pantalla de gestión muestra un aviso.
+- Si tu web está detrás de Cloudflare u otra capa intermedia, la página puede ver a todos los clientes como una sola conexión. Entonces 8 reservas al día es el máximo para todos juntos. Mira `remmen` en `03`.
 - Mira en la pantalla de gestión si son personas reales. Si son reservas falsas, cancélalas; el límite se vuelve a abrir solo (después de una hora, como mucho después de un día).
 - Tú siempre puedes reservar a alguien desde la pantalla de gestión.
 - Si de verdad esperas tantas reservas en un día, sube los números con `remmen` en `instellingen.php` (mira `03`).
@@ -36,5 +40,13 @@ Abre siempre primero la página de revisión (`/afspraak/controle.php`). En la m
 
 ## 7. Un cliente ve "Abre de nuevo el enlace de tu correo"
 - El código personal solo está en el enlace del correo de confirmación. La página lo quita de la barra de direcciones para que no acabe en estadísticas ni en manos de otras personas. Quien después copia la dirección o la guarda como marcador se queda sin el código. Volver a hacer clic en el enlace del correo lo soluciona.
+
+## 8. Nadie puede reservar y has recibido un correo sobre un archivo dañado
+- Las reservas se paran a propósito, para que no se sobrescriban tus citas.
+- Abre tu carpeta de datos en el administrador de archivos. Cambia el nombre del archivo dañado (por ejemplo `boekingen.json` a `boekingen-roto.json`). Después copia el archivo más reciente (`boekingen-` con una fecha) de la carpeta `kopie` a la carpeta de datos y llámalo `boekingen.json`. Haz lo mismo con `soorten.json`.
+- Las citas posteriores a esa copia siguen en tu buzón y en tu calendario. Vuelve a reservarlas en la pantalla de gestión. Borra el archivo dañado cuando todo esté bien, porque contiene nombres y correos.
+
+## 9. Alguien te pide que borres sus datos
+- Abre la pantalla de gestión, pestaña de resumen, y haz clic abajo en "Buscar y borrar a una persona". Se eliminan las citas, las copias de seguridad y las líneas del registro de ese correo. Quita también la cita de tu calendario y los correos de tu buzón: la página no llega hasta ahí.
 
 ¿No sales de ahí? Haz una captura de la página de revisión y enséñasela a Claude.

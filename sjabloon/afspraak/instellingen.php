@@ -7,19 +7,20 @@
 if (!defined('AF_APP')) { http_response_code(404); exit; }
 
 return [
+  // Staat hieronder nog ergens example.com, dan kan er niet geboekt worden: vul eerst overal je eigen gegevens in.
   // nl, en of es: de taal van de pagina, de mails en het beheerscherm
   'taal' => 'nl',
   'tijdzone' => 'Europe/Amsterdam',
   // het volledige adres van de afsprakenpagina, met / aan het eind
-  'pagina_url' => 'https://jouwpraktijk.nl/afspraak/',
+  'pagina_url' => 'https://example.com/afspraak/',
 
   'eigenaar' => [
     'naam' => 'Voornaam Achternaam',
     'voornaam' => 'Voornaam',
     // afzender van de mails (moet het adres van de SMTP-gebruiker zijn) en waar antwoorden binnenkomen
-    'email' => 'info@jouwpraktijk.nl',
+    'email' => 'info@example.com',
     // het adres van je eigen agenda: daar gaat bij elke boeking een uitnodiging heen, zodat de afspraak in je agenda komt
-    'agenda_email' => 'info@jouwpraktijk.nl',
+    'agenda_email' => 'info@example.com',
   ],
   // de afsluiting boven je naam in elke mail; leeg = de standaard in de taal (Warme groet, / Warm regards, / Un abrazo,)
   'afsluiting' => '',
@@ -36,16 +37,20 @@ return [
   'vergaderlink' => '',
   'vergader_naam' => 'Zoom',
 
+  // Waar geheim.php op de server staat, bijvoorbeeld '/home/gebruiker/geheim.php': liefst buiten je webmap. Leeg = naast lib.php.
+  // Dit pad blijft staan als je de pagina bijwerkt.
+  'geheim_pad' => '',
+
   // Een of meer bedrijven die dezelfde agenda delen. Elk afspraaktype hoort bij een bedrijf. Met een bedrijf zie je daar niets van.
   'standaard_merk' => 'praktijk',
   'merken' => [
     'praktijk' => [
       'naam' => 'Jouw praktijk',
       'afzender_naam' => 'Voornaam van Jouw praktijk',
-      'contact' => 'info@jouwpraktijk.nl',
-      'site' => 'https://jouwpraktijk.nl/',
-      'privacy' => 'https://jouwpraktijk.nl/privacy/',
-      'voet' => 'Jouw praktijk, jouwpraktijk.nl',
+      'contact' => 'info@example.com',
+      'site' => 'https://example.com/',
+      'privacy' => 'https://example.com/privacy/',
+      'voet' => 'Jouw praktijk, example.com',
     ],
   ],
 

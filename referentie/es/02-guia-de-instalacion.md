@@ -36,9 +36,9 @@ Claude te hace las preguntas de una en una (mira `01`). Ten a mano tu calendario
 - **Si no:** si no sabes algo (por ejemplo tu servidor de correo), dilo sin más. Claude lo busca contigo o lo deja vacío de momento.
 
 ### Paso 2. Claude prepara tu página (2 min)
-Claude lo rellena todo y te da un archivo zip `afspraak.zip` y tu **clave de administración**.
-- **Haz ahora:** guarda la clave en tu gestor de contraseñas (o en una nota que solo veas tú). Con ella entras en tu pantalla de gestión.
-- **Funciona:** tienes el zip en tu ordenador, normalmente en Descargas.
+Claude lo rellena todo y te da dos cosas: el archivo zip `afspraak.zip` (la página, sin secretos) y un archivo aparte, `geheim.php`. En `geheim.php` están tu **clave de administración** y la dirección secreta de tu calendario.
+- **Haz ahora:** abre `geheim.php` en tu ordenador con el Bloc de notas (Windows) o TextEdit (Mac). Copia lo que hay entre comillas después de `'sleutel' =>` a tu gestor de contraseñas. Con esa clave entras en tu pantalla de gestión. No compartas este archivo con nadie y no lo metas nunca en un zip.
+- **Funciona:** tienes los dos archivos en tu ordenador y la clave guardada.
 - **Si no:** si Claude no puede crear archivos, te los da uno a uno como texto y te dice cómo se llama cada uno.
 
 ### Paso 3. Entrar en tu hosting (2 min)
@@ -53,7 +53,13 @@ Entra en el panel de tu hosting y abre el **administrador de archivos** (File Ma
 
 ### Paso 4. Subir la carpeta (5 min)
 Abre tu carpeta web (`public_html`). Haz clic en "Subir" y elige `afspraak.zip`. Luego haz clic derecho sobre el zip y elige "Extraer".
-- **Funciona:** en tu carpeta web hay ahora una carpeta `afspraak` con, entre otros, `index.html`, `api.php` y una carpeta `beheer`. Abre `https://tuweb.com/afspraak/` en el navegador: ves tu página (puede salir todavía un aviso; lo arreglamos en los pasos 6 y 8).
+
+Después haz estas tres cosas, en este orden:
+1. **Borra `afspraak.zip`** de `public_html` (clic derecho, "Eliminar"). Cualquiera que adivine el nombre puede descargar lo que hay en tu carpeta web.
+2. Abre la carpeta `afspraak` y sube ahí el archivo aparte `geheim.php`, junto a `api.php`.
+3. Haz clic derecho sobre `geheim.php`, elige "Editar" y escribe tú la contraseña de tu buzón en `wachtwoord`, entre las comillas. No la pegues en el chat. Si tu contraseña lleva un `'` o una `\`, pon una `\` delante. Guarda.
+
+- **Funciona:** en tu carpeta web hay ahora una carpeta `afspraak` con, entre otros, `index.html`, `api.php` y una carpeta `beheer`, y `afspraak.zip` ya no está. Abre `https://tuweb.com/afspraak/` en el navegador: ves tu página (puede salir todavía un aviso; lo arreglamos en los pasos 6 y 8).
 - **Si no:**
   - ¿Los archivos quedaron en `afspraak/afspraak/`? Mueve la carpeta de dentro un nivel hacia arriba.
   - ¿No puedes extraer? Descomprime en tu ordenador y sube la carpeta `afspraak` entera.
@@ -62,7 +68,7 @@ Abre tu carpeta web (`public_html`). Haz clic en "Subir" y elige `afspraak.zip`.
 
 ### Paso 5. Poner a salvo la carpeta de datos (5 min)
 Las reservas (nombres, correos) van a una **carpeta de datos**. Debe estar fuera de tu carpeta web, para que nadie pueda abrirla por internet.
-- **Haz:** en el administrador de archivos, sube un nivel, a la carpeta que contiene `public_html`. Crea ahí una carpeta nueva `afspraak-data`. Claude te pide la ruta completa (aparece arriba en el administrador de archivos, por ejemplo `/home/u123456789/domains/tuweb.com/afspraak-data`) y la pone en `geheim.php`, en `data`. Vuelve a subir `geheim.php`.
+- **Haz:** en el administrador de archivos, sube un nivel, a la carpeta que contiene `public_html`. Comprueba que de verdad has salido de `public_html`, también si tu página está en un subdominio. Crea ahí una carpeta nueva `afspraak-data`. Claude te pide la ruta completa (aparece arriba en el administrador de archivos, por ejemplo `/home/u123456789/domains/tuweb.com/afspraak-data`) y te dice qué línea poner en `data`, dentro de `geheim.php` en el servidor (clic derecho, "Editar").
 - **Si no se puede** (algunos hostings no dejan salir de la carpeta web): sáltate este paso. La página crea entonces una carpeta protegida `afspraak/data`. La página de revisión comprueba que de verdad está cerrada.
 - **Funciona:** en el paso 6, "Carpeta de datos" sale en verde.
 

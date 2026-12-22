@@ -34,6 +34,6 @@ Después menciona los valores por defecto y pregunta solo si le parecen bien:
 
 16. **¿Qué calendario usas?** Google, Outlook o Apple. Ayuda a encontrar la dirección iCal secreta con `04`. (`ical`) Sin ella la página no ve tus otras citas.
 17. **¿Dónde está alojada tu web (tu hosting)?** Por ejemplo Hostinger, IONOS, SiteGround, Raiola, Webempresa, Dinahosting. Eso decide los pasos de `02`.
-18. **¿Dónde está tu buzón de correo?** Busca el servidor de correo con `04` (`smtp_host`, `smtp_poort`). La contraseña del buzón va en `geheim.php`; si no puedes crear archivos, pide a la persona que la ponga ahí, o que la pegue y no la repitas nunca. Gmail y Google Workspace necesitan una contraseña de aplicación (mira `04`).
+18. **¿Dónde está tu buzón de correo?** Busca el servidor de correo con `04` (`smtp_host`, `smtp_poort`). **No** pidas la contraseña del buzón: no va en el chat ni en `antwoorden.json`. `maak.py` deja el campo vacío y la persona la escribe ella misma en `geheim.php` (paso 4 de `02`). Gmail y Google Workspace necesitan una contraseña de aplicación (mira `04`).
 19. **¿Quieres más de un negocio en el mismo calendario?** Solo si la persona lo menciona o habla de dos marcas. Por negocio: nombre, web, correo de contacto, enlace de privacidad, pie de página. (`bedrijven`)
 20. **¿Tienes una política de privacidad en tu web?** Si es así, su dirección. Si no, ayuda a escribir un párrafo con `06`. (`bedrijf.privacy`)

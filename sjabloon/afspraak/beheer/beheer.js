@@ -20,7 +20,7 @@
     return el;
   }
   function api(body) {
-    if (S.sleutel) body.sleutel = S.sleutel;
+    if (S.sleutel && body.a !== 'pagina') body.sleutel = S.sleutel;   /* anders telt een foute sleutel dubbel bij elke keer openen */
     return fetch('../api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return { ok: false, fout: '?' }; }); })
       .catch(function () { return { ok: false, fout: T('Geen verbinding. Controleer je internet en probeer het opnieuw.') }; });
@@ -107,7 +107,9 @@
       S.data.druk ? h('p', { class: 'af-fout', role: 'alert', text: T('Er zijn ongewoon veel afspraken geboekt. Nieuwe boekingen van gasten worden tijdelijk geweigerd; dat gaat vanzelf weer open. Kijk hieronder of het echte mensen zijn.') }) : null,
       S.data.cron < nu - 1800 ? h('p', { class: 'af-fout', role: 'alert', text: T('De planner (cronjob) heeft het afgelopen half uur niet gedraaid. Zonder planner gaan er geen herinneringen uit. Open controle.php voor de uitleg.') }) : null,
       S.data.agenda ? null : h('p', { class: 'bh-sub', text: T('Let op: er is geen agenda gekoppeld. De pagina kijkt alleen naar de eigen boekingen.') }));
-    toon(cijfers, h('div', { class: 'bh-kaart' }, h('h2', { text: T('Afspraken') }), waarschuwing, wissel, h('div', { style: 'height:10px' }), lijst));
+    toon(cijfers, h('div', { class: 'bh-kaart' }, h('h2', { text: T('Afspraken') }), waarschuwing, wissel, h('div', { style: 'height:10px' }), lijst),
+      h('div', { class: 'bh-kaart' }, h('h2', { text: T('Gegevens van iemand wissen') }), h('p', { class: 'bh-sub', text: T('Vraagt iemand om zijn gegevens te wissen, dan doe je dat hier, ook voor afspraken die niet meer in de lijst staan.') }),
+        h('div', { class: 'bh-knoppen' }, h('button', { type: 'button', class: 'bh-knop', text: T('Zoek en wis een persoon'), onclick: function () { toonWissen(''); } }))));
   }
   function rij(b) {
     var labels = [];
@@ -142,7 +144,7 @@
     b.gepland.forEach(function (m) { tl.appendChild(h('li', null, h('span', { class: 'bh-stip straks' }), h('span', null, h('b', { text: mailNaam(m.soort) }), ' ' + T('gepland: {moment}', { moment: dagTijd(m.op) })))); });
     var melding = meldFout(''), knoppen = h('div', { class: 'bh-knoppen' });
     if (komt) {
-      knoppen.appendChild(h('a', { class: 'bh-knop', href: b.beheer_url, target: '_blank', rel: 'noopener', text: T('Verzetten') }));
+      knoppen.appendChild(h('a', { class: 'bh-knop', href: b.beheer_url + '&beheer=1', target: '_blank', rel: 'noopener', text: T('Verzetten') }));
       knoppen.appendChild(h('button', { type: 'button', class: 'bh-knop', text: T('Bevestiging opnieuw sturen'), onclick: function (e) {
         e.target.disabled = true; api({ a: 'opnieuw_bevestigen', token: b.token }).then(function (r) { e.target.disabled = false; if (r.boeking) vervang(r.boeking); if (r.ok) toonBoeking(b.token); else melding.textContent = r.fout || '?'; });
       } }));
@@ -151,6 +153,7 @@
     if (b.status === 'actief' && b.einde < nu) knoppen.appendChild(h('button', { type: 'button', class: 'bh-knop', text: b.niet_gekomen ? T('Toch gekomen') : T('Niet gekomen'), onclick: function () {
       api({ a: 'niet_gekomen', token: b.token, aan: !b.niet_gekomen }).then(function (r) { if (r.ok) { vervang(r.boeking); toonBoeking(b.token); teken(); } else melding.textContent = r.fout || '?'; });
     } }));
+    if (!komt) knoppen.appendChild(h('button', { type: 'button', class: 'bh-knop rood', text: T('Wis deze persoon'), onclick: function () { toonWissen(b.email); } }));
     opent(h('div', null, kopDlg(b.naam), g, h('h3', { text: T('Mails') }), tl, melding, knoppen));
   }
   function toonAfzeggen(b) {
@@ -162,6 +165,27 @@
       api({ a: 'annuleer', token: b.token, reden: reden.value }).then(function (r) { knop.disabled = false; if (!r.ok) { melding.textContent = r.fout || '?'; return; } vervang(r.boeking); teken(); toonBoeking(b.token); });
     });
     opent(h('div', null, kopDlg(T('Afspraak met {naam} afzeggen', { naam: b.naam })), h('p', { class: 'bh-sub', text: T('De gast krijgt een mail met een knop om een nieuw moment te kiezen, en de afspraak gaat uit je agenda.') }), form));
+  }
+
+  /** Iemand wissen in twee stappen: eerst opzoeken wat er staat, dan pas wissen. */
+  function toonWissen(email) {
+    var inp = h('input', { type: 'email', id: 'bh-wis', autocomplete: 'off', required: true }), melding = meldFout(''), uitslag = h('p', { class: 'bh-sub', role: 'status' }), code = '';
+    inp.value = email || '';
+    var knop = h('button', { type: 'submit', class: 'bh-knop hoofd', text: T('Zoek op') });
+    function opnieuw() { code = ''; uitslag.textContent = ''; knop.hidden = false; knop.disabled = false; knop.textContent = T('Zoek op'); knop.className = 'bh-knop hoofd'; }
+    inp.addEventListener('input', opnieuw);
+    var form = h('form', { class: 'bh-form' }, h('div', { class: 'bh-veld' }, h('label', { for: 'bh-wis', text: T('E-mailadres') }), inp), uitslag, melding,
+      h('div', { class: 'bh-knoppen' }, knop, h('button', { type: 'button', class: 'bh-knop', text: T('Sluiten'), onclick: function () { dlg.close(); } })));
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); knop.disabled = true; melding.textContent = '';
+      api({ a: 'wis_persoon', email: inp.value.trim(), code: code }).then(function (r) {
+        knop.disabled = false;
+        if (!r.ok) { opnieuw(); melding.textContent = r.fout || '?'; return; }
+        if (r.wis_code) { code = r.wis_code; uitslag.textContent = T('Gevonden: {n} afspraak of afspraken. Wissen haalt alles weg: de afspraken met antwoorden, de reservekopieën en het logboek. Dit kan niet ongedaan worden gemaakt.', { n: r.aantal }); knop.textContent = T('Wis alles van deze persoon'); knop.className = 'bh-knop rood'; return; }
+        knop.hidden = true; laad(function () { teken(); }); uitslag.textContent = T('Gewist. Haal zelf ook de afspraken uit je agenda en de mails uit je mailbox: daar kan deze pagina niet bij.');
+      });
+    });
+    opent(h('div', null, kopDlg(T('Gegevens van iemand wissen')), form));
   }
 
   // ── afspraaktypes ─────────────────────────────────────────────────────────
@@ -186,7 +210,7 @@
       kaarten.push(h('div', { class: 'bh-kaart' }, h('h2', { text: meer() ? m.naam : T('Afspraaktypes') }), rooster,
         h('div', { class: 'bh-knoppen' }, h('button', { type: 'button', class: 'bh-knop hoofd', text: T('Nieuw afspraaktype'), onclick: function () { editor({ merk: m.sleutel }, true); } }), lijstKnop)));
     });
-    toon(h('p', { class: 'bh-sub', text: T('Mail: {uitleg}', { uitleg: S.data.verzending }) + (meer() ? ' ' + T('Een agenda voor al je bedrijven. Elk type hoort bij een bedrijf: dat bepaalt de afzender, de voettekst en de privacylink. Dubbel boeken kan niet, ook niet tussen bedrijven.') : '') }), kaarten);
+    toon(h('p', { class: 'bh-sub', text: T('Mail: {uitleg}', { uitleg: S.data.verzending }) + (meer() ? ' ' + T('Een agenda voor al je bedrijven. Elk type hoort bij een bedrijf: dat bepaalt de afzender, de voettekst en de privacylink. Hetzelfde moment gaat op deze pagina maar een keer weg, ook tussen bedrijven.') : '') }), kaarten);
   }
   /** Het formulier voor een afspraaktype. nieuw = true bij nieuw of dupliceren (dan krijgt het een eigen linknaam). */
   function editor(bron, nieuw) {
@@ -234,7 +258,10 @@
     function rZicht() { eigenVak.hidden = !rEigen.checked; } rStd.addEventListener('change', rZicht); rEigen.addEventListener('change', rZicht); rZicht();
     var fBufV = inp('number', s.buffer_voor_min != null ? s.buffer_voor_min : st.buffer_voor_min, { min: '0', max: '240' }), fBufN = inp('number', s.buffer_na_min != null ? s.buffer_na_min : st.buffer_na_min, { min: '0', max: '240' });
     var fMin = inp('number', s.min_aankondiging_uur != null ? s.min_aankondiging_uur : st.min_aankondiging_uur, { min: '0', max: '720' }), fHor = inp('number', s.horizon_dagen != null ? s.horizon_dagen : st.horizon_dagen, { min: '1', max: '365' });
-    var fStap = h('select', { id: nid() }, S.data.stap_keuzes.map(function (x) { return h('option', { value: String(x), text: T('elke {n} minuten', { n: x }) }); })); fStap.value = String(s.stap_min || st.stap_min);
+    var stapNu = +(s.stap_min || st.stap_min), stappen = S.data.stap_keuzes.slice();
+    if (stapNu && stappen.indexOf(stapNu) < 0) stappen.push(stapNu);   /* een eigen stap uit instellingen.php blijft kiesbaar */
+    stappen.sort(function (x, y) { return x - y; });
+    var fStap = h('select', { id: nid() }, stappen.map(function (x) { return h('option', { value: String(x), text: T('elke {n} minuten', { n: x }) }); })); fStap.value = String(stapNu);
     var fEerste = inp('date', s.eerste_datum || ''), fLaatste = inp('date', s.laatste_datum || '');
     var herV = {}, herVak = h('div', { style: 'display:flex;flex-wrap:wrap;gap:4px 16px' });
     var herWaarschuw = h('p', { class: 'af-fout', role: 'status', text: T('Zonder herinnering komen mensen vaker niet opdagen.') });

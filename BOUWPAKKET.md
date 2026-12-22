@@ -13,6 +13,12 @@ De Afsprakenpagina is een Claude skill: instructies plus voorbeeldcode waarmee j
 - **Claude maakt fouten.** Lees na wat Claude maakt voordat je het gebruikt, publiceert of er een besluit op neemt. Een controle door Claude is geen beveiligingsonderzoek of pentest.
 - **Houd het bij.** Installeer nieuwe versies, maak reservekopieën en laat Claude je installatie geregeld nalopen.
 
+**Je site blijft heel: vier regels.** Je bouwt dit naast je website, nooit erin.
+1. **Een eigen subdomein met een eigen map naast je site**, bijvoorbeeld `afspraak.example.com`. Er komt niets in de map van je website (`public_html`).
+2. **Claude krijgt alleen toegang tot die map.** Maak bij je hoster een apart FTP- of SFTP-account dat alleen bij de map van deze app kan (de webmap plus de datamap ernaast). Geef Claude geen hostingpaneel, geen WordPress-wachtwoord, geen DNS-login en geen sleutel van je hele hosting. Cronjobs zet je zelf in je paneel. Kan dat niet bij je hoster, zet de app dan op een aparte, eigen hosting (bijvoorbeeld een klein Hostinger-pakket) en laat het subdomein daarnaartoe wijzen. Let op: op dezelfde hosting draait de app als dezelfde gebruiker als je site. Echte scheiding heb je alleen met aparte hosting.
+3. **Eerst een backup.** Upload daarna bestand voor bestand, of als zip in de eigen map. Gebruik nooit een actie als "hele website vervangen".
+4. **In je DNS hooguit het ene record voor het subdomein, en dat zet je zelf.** Vaak maakt je host dat record vanzelf aan. Alleen onder de naam van het subdomein, nooit op je kale domeinnaam. Bestaande records, zoals de MX en SPF van je mail, blijven onaangeraakt. Staat een record er al met een andere waarde, stop dan en vraag het eerst.
+
 **Naam en logo.** De namen Praktijkwerkbank en Jens Kemna en het merkteken vallen niet onder de licenties. Ze mogen blijven staan in de skill en in de naamsvermelding, maar je gebruikt ze niet als naam of logo van je eigen product of bedrijf, en niet zo dat het lijkt alsof Praktijkwerkbank jouw versie heeft gemaakt of goedkeurt.
 
 **Aansprakelijkheid.** De licenties in `LICENSE` (CC BY 4.0 voor de teksten) en `LICENSE-MIT` (de code) leveren dit werk "zoals het is", zonder garantie, en sluiten aansprakelijkheid uit voor zover de wet dat toestaat. Dat geldt niet bij schade door opzet of grove nalatigheid, en wat de wet dwingend regelt, zoals de rechten van consumenten, blijft altijd staan.
@@ -32,6 +38,12 @@ The Booking Page is a Claude skill: instructions plus example code with which yo
 - **Claude makes mistakes.** Read what Claude makes before you use or publish it or decide on it. A check by Claude is not a security audit or a penetration test.
 - **Keep it up to date.** Install new versions, make backups and have Claude review your installation regularly.
 
+**Your site stays intact: four rules.** You build this next to your website, never inside it.
+1. **Its own subdomain with its own folder next to your site**, for example `booking.example.com`. Nothing goes into the folder of your website (`public_html`).
+2. **Claude only gets access to that folder.** Create a separate FTP or SFTP account at your host that can only reach the folder of this app (the web folder plus the data folder next to it). Do not give Claude your hosting panel, your WordPress password, your DNS login or a key to your whole hosting. You set up scheduled tasks (cron jobs) yourself in your panel. If your host cannot do that, put the app on separate hosting of your own (for example a small Hostinger plan) and point the subdomain there. Note: on the same hosting the app runs as the same user as your site. Only separate hosting gives real separation.
+3. **A backup first.** Then upload file by file, or as a zip in its own folder. Never use an action like "replace the whole website".
+4. **In your DNS, at most the one record for the subdomain, and you add it yourself.** Your host often creates that record for you. Only under the name of the subdomain, never on your bare domain name. Existing records, such as the MX and SPF of your email, stay untouched. If a record already exists with a different value, stop and ask first.
+
 **Name and logo.** The names Praktijkwerkbank and Jens Kemna and the logo are not covered by the licences. They may stay in the skill and in the attribution, but do not use them as the name or logo of your own product or business, or in a way that suggests Praktijkwerkbank made or endorses your version.
 
 **Liability.** The licences in `LICENSE` (CC BY 4.0, texts) and `LICENSE-MIT` (code) provide this work "as is", without warranty, and exclude liability as far as the law allows. That does not apply to damage caused by intent or gross negligence, and whatever the law makes mandatory, such as the rights of consumers, always remains.
@@ -50,6 +62,12 @@ La Página de reservas es una skill de Claude: instrucciones y código de ejempl
 - **No es asesoramiento.** La skill y lo que produce no son asesoramiento legal, de privacidad, de seguridad, médico ni financiero, ni una promesa de más clientes o ingresos. Tú decides si tu uso cumple el RGPD y las normas de tu profesión. Nunca pongas en Claude datos de clientes que permitan identificar a alguien.
 - **Claude se equivoca.** Revisa lo que Claude hace antes de usarlo, publicarlo o decidir algo con ello. Una revisión de Claude no es una auditoría de seguridad ni una prueba de penetración.
 - **Mantenlo al día.** Instala las versiones nuevas, haz copias de seguridad y pide a Claude que revise tu instalación con regularidad.
+
+**Tu web sigue intacta: cuatro reglas.** Esto lo construyes al lado de tu web, nunca dentro.
+1. **Un subdominio propio con una carpeta propia al lado de tu web**, por ejemplo `cita.example.com`. No se pone nada en la carpeta de tu web (`public_html`).
+2. **Claude solo tiene acceso a esa carpeta.** Crea en tu hosting una cuenta FTP o SFTP aparte que solo llegue a la carpeta de esta app (la carpeta web y la carpeta de datos a su lado). No le des a Claude tu panel de hosting, tu contraseña de WordPress, tu acceso al DNS ni una clave de todo tu hosting. Las tareas programadas (cron) las configuras tú en tu panel. Si tu hosting no lo permite, pon la app en un hosting propio aparte (por ejemplo un plan pequeño de Hostinger) y haz que el subdominio apunte allí. Ojo: en el mismo hosting la app funciona con el mismo usuario que tu web. Solo un hosting aparte da una separación real.
+3. **Primero una copia de seguridad.** Después sube archivo por archivo, o un zip en su propia carpeta. Nunca uses una acción como "reemplazar toda la web".
+4. **En tu DNS, como mucho el único registro del subdominio, y lo añades tú.** A menudo tu hosting lo crea solo. Solo con el nombre del subdominio, nunca en tu dominio sin más. Los registros que ya existen, como el MX y el SPF de tu correo, no se tocan. Si un registro ya existe con otro valor, para y pregunta primero.
 
 **Nombre y logo.** Los nombres Praktijkwerkbank y Jens Kemna y el logo no están cubiertos por las licencias. Pueden quedarse en la skill y en la atribución, pero no los uses como nombre o logo de tu propio producto o negocio, ni de forma que parezca que Praktijkwerkbank hizo o respalda tu versión.
 

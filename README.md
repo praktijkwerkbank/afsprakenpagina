@@ -19,7 +19,7 @@ Hosting with PHP 8 (almost every host), access to your hosting control panel, yo
 - A booking page on your own domain, in your colours, with your photo.
 - Reminders by default 24 hours and 2 hours before, a follow-up message after the session if you like, and a personal link to move or cancel.
 - An admin screen and a check page that shows in plain words whether everything works.
-- One calendar for several businesses if you need it, without double bookings.
+- One calendar for several businesses if you need it: a time on the page is given away only once. With your calendar linked, the page also skips the times when you are busy; a change you just made there can take a few minutes to show.
 
 ## Not included
 

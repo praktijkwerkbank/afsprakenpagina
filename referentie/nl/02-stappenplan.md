@@ -36,9 +36,9 @@ Claude stelt de vragen een voor een (zie `01`). Houd je agenda en je mailbox erb
 - **Lukt het niet:** weet je iets niet (bijvoorbeeld je mailserver), zeg dat gewoon. Claude zoekt het met je uit of laat het voorlopig leeg.
 
 ### Stap 2. Claude maakt je pagina (2 min)
-Claude vult alles in en geeft je een zip-bestand `afspraak.zip` en je **beheersleutel**.
-- **Doe nu:** zet de beheersleutel in je wachtwoordmanager (of een notitie die alleen jij ziet). Met die sleutel kom je in je beheerscherm.
-- **Goed:** je hebt het zip-bestand op je computer, meestal in de map Downloads.
+Claude vult alles in en geeft je twee dingen: het zip-bestand `afspraak.zip` (de pagina, zonder geheimen) en een los bestand `geheim.php`. In `geheim.php` staan je **beheersleutel** en je geheime agenda-adres.
+- **Doe nu:** open `geheim.php` op je computer met Kladblok (Windows) of Teksteditor (Mac). Kopieer wat achter `'sleutel' =>` tussen de aanhalingstekens staat naar je wachtwoordmanager. Met die sleutel kom je in je beheerscherm. Deel dit bestand met niemand en stop het nooit in een zip.
+- **Goed:** je hebt allebei de bestanden op je computer en je sleutel is bewaard.
 - **Lukt het niet:** kan Claude geen bestanden maken, dan krijg je de bestanden een voor een als tekst. Claude zegt per bestand hoe het heet.
 
 ### Stap 3. Inloggen bij je hosting (2 min)
@@ -54,7 +54,13 @@ Log in bij het beheer van je hosting en open het **bestandsbeheer** (File Manage
 
 ### Stap 4. De map uploaden (5 min)
 Open je webmap (`public_html`). Klik "Uploaden" en kies `afspraak.zip`. Klik daarna met de rechtermuisknop op het zip-bestand en kies "Uitpakken" (Extract).
-- **Goed:** in je webmap staat nu een map `afspraak` met daarin onder andere `index.html`, `api.php` en een map `beheer`. Open in je browser `https://jouwsite.nl/afspraak/`: je ziet je pagina (er kan nog een melding staan, dat lossen we op bij stap 6 en 8).
+
+Doe daarna deze drie dingen, in deze volgorde:
+1. **Wis `afspraak.zip`** uit `public_html` (rechtsklik, "Verwijderen"). Alles in je webmap kan iedereen downloaden die de naam raadt.
+2. Open de map `afspraak` en upload daar het losse bestand `geheim.php`, naast `api.php`.
+3. Klik met de rechtermuisknop op `geheim.php`, kies "Bewerken" en vul zelf het wachtwoord van je mailbox in bij `wachtwoord`, tussen de aanhalingstekens. Plak het niet in de chat. Staat er een `'` of een `\` in je wachtwoord, zet daar dan een `\` voor. Sla op.
+
+- **Goed:** in je webmap staat nu een map `afspraak` met daarin onder andere `index.html`, `api.php` en een map `beheer`, en `afspraak.zip` staat er niet meer. Open in je browser `https://jouwsite.nl/afspraak/`: je ziet je pagina (er kan nog een melding staan, dat lossen we op bij stap 6 en 8).
 - **Lukt het niet:**
   - Staan de bestanden in `afspraak/afspraak/`? Verplaats de binnenste map een niveau omhoog.
   - Kun je niet uitpakken? Pak het zip-bestand uit op je computer en upload de map `afspraak` als geheel.
@@ -63,7 +69,7 @@ Open je webmap (`public_html`). Klik "Uploaden" en kies `afspraak.zip`. Klik daa
 
 ### Stap 5. De datamap veilig zetten (5 min)
 De boekingen (namen, e-mailadressen) komen in een **datamap**. Die hoort buiten je webmap, zodat niemand hem via internet kan openen.
-- **Doe:** ga in het bestandsbeheer een niveau omhoog, naar de map waar `public_html` in staat. Maak daar een nieuwe map `afspraak-data`. Claude vraagt je dan het volledige pad (je ziet het bovenaan het bestandsbeheer, bijvoorbeeld `/home/u123456789/domains/jouwsite.nl/afspraak-data`) en zet dat in `geheim.php` bij `data`. Upload `geheim.php` opnieuw.
+- **Doe:** ga in het bestandsbeheer een niveau omhoog, naar de map waar `public_html` in staat. Zorg dat je echt uit `public_html` bent, ook als je pagina op een subdomein staat. Maak daar een nieuwe map `afspraak-data`. Claude vraagt je dan het volledige pad (je ziet het bovenaan het bestandsbeheer, bijvoorbeeld `/home/u123456789/domains/jouwsite.nl/afspraak-data`) en zegt je welke regel je in `geheim.php` op de server bij `data` neerzet (rechtsklik, "Bewerken").
 - **Kan dat niet** (sommige hosts laten je niet buiten de webmap): sla deze stap over. De pagina maakt dan zelf een beschermde map `afspraak/data`. De controlepagina test of die echt dicht zit.
 - **Goed:** bij stap 6 staat "Datamap" op groen.
 

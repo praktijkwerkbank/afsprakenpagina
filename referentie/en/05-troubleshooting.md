@@ -19,8 +19,11 @@ Always open the check page first (`/afspraak/controle.php`). In most cases it al
 - Are reminders switched on for this appointment type? Check the admin screen.
 
 ## 4. "The calendar isn't set up yet"
-- `geheim.php` is not on the server, or the admin key is shorter than 16 characters.
-- Is `geheim.php` outside the web folder? Then check the path at `AF_GEHEIM_PAD` at the top of `lib.php`.
+- `geheim.php` is not on the server, or it has no admin key (or a very short one). The key needs at least 24 characters: with a shorter one you cannot open the admin screen and the cron link does not work.
+- Is `geheim.php` outside the web folder? Then check the path at `geheim_pad` in `instellingen.php`. If this happens right after an update from 1.2.2 or older, your path was at the top of the old `lib.php`: copy it over.
+- Does it say "instellingen.php still has example details"? Fill in your own details everywhere it says `example.com`.
+- Does it say "Too many wrong keys"? After ten wrong attempts from the same connection, the right key does not work for fifteen minutes either. Waiting is enough.
+- Does that message keep coming back while you are not entering anything wrong? Then your site is probably behind Cloudflare or another extra layer, so the page sees everyone as the same connection and someone else can lock you out. In the File Manager, delete the file `sleutel-pogingen.json` in your data folder (the folder at `data` in `geheim.php`; if that is empty, `afspraak/data`). This is safe, it only holds counters, and you can log in again straight away. Then ask your host to pass on the real visitor address to PHP (`REMOTE_ADDR`), otherwise it can happen again.
 
 ## 5. You see code, a blank page or "Internal Server Error"
 - The PHP version is too old. Set it to 8.1 or newer in your hosting control panel (Hostinger: "Advanced", "PHP Configuration"; cPanel: "Select PHP Version" or "MultiPHP Manager").
@@ -29,6 +32,7 @@ Always open the check page first (`/afspraak/controle.php`). In most cases it al
 
 ## 6. A guest sees "A lot of requests are coming in right now" or "Please slow down"
 - The page slows down when an unusual number of bookings comes in: 3 bookings per email address per day, 8 per connection per day, and 30 per hour or 80 per day for all guests together. When that last limit is hit you get an email, and the admin screen shows a notice.
+- If your site sits behind Cloudflare or another extra layer, the page may see all guests as one and the same connection. Then 8 bookings a day is the maximum for everyone together. See `remmen` in `03`.
 - Check in the admin screen whether these are real people. If they are fake bookings, cancel them; the limit reopens by itself (after an hour, at most after a day).
 - You can always book someone in yourself in the admin screen.
 - If you really expect that many bookings in a day, raise the numbers with `remmen` in `instellingen.php` (see `03`).
@@ -36,5 +40,13 @@ Always open the check page first (`/afspraak/controle.php`). In most cases it al
 
 ## 7. A guest sees "Open the link in your email again"
 - The personal code is only in the link in the confirmation email. The page removes it from the address bar, so that it does not end up in statistics or with other people. Someone who then copies the address or saves it as a bookmark is missing the code. Clicking the link in the email again solves it.
+
+## 8. Nobody can book and you got an email about a damaged file
+- Booking stops on purpose, so your appointments are not overwritten.
+- Open your data folder in the File Manager. Rename the damaged file (for example `boekingen.json` to `boekingen-broken.json`). Then copy the newest file (`boekingen-` with a date) from the `kopie` folder to the data folder and name it `boekingen.json`. Do the same for `soorten.json`.
+- Appointments made after that copy are still in your mailbox and your calendar. Book them in again in the admin screen. Delete the broken file once everything is right, because it contains names and addresses.
+
+## 9. Someone asks you to delete their details
+- Open the admin screen, Overview tab, and click "Find and delete a person" at the bottom. The appointments, the backup copies and the log lines of that email address are then removed. Also delete the appointment from your calendar and the emails from your mailbox: the page cannot reach those.
 
 Stuck? Take a screenshot of the check page and show it to Claude.

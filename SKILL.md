@@ -4,7 +4,7 @@ description: "Builds your own booking page instead of Calendly, with reminders a
 license: CC BY 4.0 for the texts, MIT for the code (see LICENSE)
 metadata:
   author: Jens Kemna, Praktijkwerkbank (praktijkwerkbank.nl)
-  version: "1.2.2 (december 2026)"
+  version: "1.2.3 (december 2026)"
 ---
 
 # The Booking Page (Afsprakenpagina / Página de reservas)
@@ -15,12 +15,12 @@ Made by Jens Kemna, coach with his own practice and maker of Praktijkwerkbank (p
 
 ## What the user gets
 
-- **A booking page** on their own domain (for example `mypractice.com/afspraak/`). The visitor picks an appointment type, sees only the times when the practitioner is really free (working hours minus everything in their own calendar), fills in name, email and a few questions, and is booked.
+- **A booking page** on their own domain (for example `example.com/afspraak/`). The visitor picks an appointment type, sees only the times when the practitioner is really free (working hours minus everything in their own calendar), fills in name, email and a few questions, and is booked.
 - **Emails, in their language:** a confirmation with a calendar invite (.ics), reminders (by default **24 hours and 2 hours before**), a message when someone moves or cancels, and optionally a follow-up message after the session. The practitioner gets an invite in their own calendar for every booking.
 - **A personal link** in every email to move or cancel, without logging in.
 - **An admin screen** (`/afspraak/beheer/`): all appointments, appointment types to create and edit (length, places, questions, own hours, breaks, reminders, follow-up), every email sent and planned, a preview of each email, and "book someone in" for clients who call or email.
 - **A check page** (`/afspraak/controle.php`) that shows in plain words, point by point, green or red: PHP version, data folder, calendar, test email, scheduler.
-- One calendar can serve **several businesses** (for example a coaching practice and a training company): each appointment type belongs to one, with its own sender name, footer and privacy link. Double bookings are impossible, also across businesses.
+- One calendar can serve **several businesses** (for example a coaching practice and a training company): each appointment type belongs to one, with its own sender name, footer and privacy link. A time on the page is given away only once, also across businesses. Be honest about the limit: without a linked calendar the page knows only its own bookings, and with a linked calendar it can run a few minutes behind (up to six hours when the calendar cannot be reached).
 
 No database, no monthly fee, no account with anyone. It needs a website host with PHP 8 (almost every host has this), a calendar that can share a secret iCal link (Google, Outlook, Apple), and the details of their email box.
 
@@ -34,8 +34,9 @@ Before you build or install anything for the user, give them the short version o
 2. **One question at a time, one action per step.** Never send a wall of instructions. Say exactly what to click, what they should see, and what to do if they see something else.
 3. **No jargon.** If a word like cron job, SMTP or iCal is needed, explain it in the same sentence ("the scheduler, which hosts call a cron job").
 4. **Reminders are on by default and the scheduler is not optional.** Without the scheduler (cron job) no reminder ever goes out. Never call the installation finished before `controle.php` shows the scheduler as green.
-5. **Never paste or repeat passwords in the chat.** The email password and the admin key go into files, not into the conversation. If the user pastes a password, use it, do not repeat it, and suggest changing it afterwards if they pasted it somewhere shared.
+5. **Never paste or repeat passwords in the chat.** The email password and the admin key live only in `geheim.php`. Never ask for the email password: the user types it into `geheim.php` themselves (step 4 of `02`). Do not open or print `geheim.php` in the conversation after it is made. If the user pastes a password anyway, do not repeat it, do not put it in `antwoorden.json`, and advise them to change it.
 6. **Privacy:** the page stores names, email addresses and answers of clients. The data folder must be outside the website or protected (the check page tests this), and the user adds the paragraph from `06` to their privacy policy.
+7. **The user's website stays intact (four rules).** Install next to the website, never inside it. (1) Its own subdomain with its own folder next to the website, for example `booking.<domain>`, never inside the website's `public_html`; on classic cPanel choose a folder next to `public_html`. (2) Work only with access to that folder: suggest a separate FTP or SFTP account on the parent folder of the subdomain (web folder plus data folder). Never ask for or use the hosting panel, the WordPress password, the DNS login, a logged-in browser in the panel or a key to the whole hosting account. The user pastes the cron job themselves, using only the line the check page shows. If the host cannot limit an account to one folder, suggest separate hosting for the apps (for example a small Hostinger plan in the user's own name) and one DNS record pointing the subdomain there. Be honest: on the same hosting the app runs as the same user as the website; only separate hosting gives real separation. (3) A backup first, then upload file by file or as a zip in the app's own folder; never a whole-website or archive deploy. (4) DNS: at most the one record for the subdomain (many hosts create it by themselves), never anything on the bare domain and never a change to the email records; the user adds it, you dictate; if a record already exists with another value, stop and ask. See `BOUWPAKKET.md`.
 
 ## First: have the user open the site in your browser
 
@@ -63,17 +64,17 @@ Follow `01` in the user's language. You end with an `antwoorden.json` (schema: `
 
 ### Step 2: build the page
 
-- **If you can run code:** `python3 scripts/maak.py antwoorden.json <output-folder>`. It checks everything, picks a readable text colour for the buttons, writes the ready `afspraak/` folder with `instellingen.php` and `geheim.php` filled in, makes a long random admin key and writes `LEES-MIJ.txt`. Fix every error it prints and read the notes. Then run `php scripts/test.php` (all tests should pass) and zip the `afspraak/` folder for the user.
-- **If you cannot run code:** copy `sjabloon/afspraak/` file by file as artifacts, fill in `instellingen.php` (see `03`) and `geheim.php` (from `geheim.voorbeeld.php`) yourself, and make a key of at least 24 random letters and digits. Tell the user which files to save where.
+- **If you can run code:** `python3 scripts/maak.py antwoorden.json <output-folder>`. It checks everything, picks a readable text colour for the buttons, writes the ready `afspraak/` folder and `afspraak.zip` (without secrets), and separately `geheim/geheim.php` with a long random admin key. It also writes `LEES-MIJ.txt`. It stops when the output folder already holds a page: choose a new folder, and if the page is already live, keep using the existing `geheim.php`. Fix every error it prints and read the notes. Then run `php scripts/test.php` (all tests should pass). Give the user `afspraak.zip` and `geheim.php` as two separate files. **Never put `geheim.php` in a zip**: a zip in the web folder can be downloaded by anyone who guesses its name.
+- **If you cannot run code:** copy `sjabloon/afspraak/` file by file as artifacts, fill in `instellingen.php` (see `03`) and `geheim.php` (from `geheim.voorbeeld.php`) yourself, and let the user put a key of at least 24 random characters from their password manager in it. Tell the user which files to save where.
 
-Give the admin key to the user once, and tell them to put it in their password manager.
+Do not repeat the admin key in the chat. Tell the user where it is (in `geheim.php`, at `sleutel`) and have them copy it into their password manager.
 
 ### Step 3: go live, step by step
 
 Follow the install guide in `02` in the user's language. Two routes:
 
-- **Route A, Claude puts it live:** if a hosting tool is connected in this conversation (for example a Hostinger connector with file upload), upload the files of `afspraak/` **one by one** into `public_html/afspraak/`. Never use a "deploy whole website from archive" action: on many hosts that **replaces the entire website**. Then create the cron job with the tool if it can, otherwise guide the user through that one step.
-- **Route B, the user uploads:** guide them through the file manager of their host (Hostinger in detail, TransIP, one.com, Strato and IONOS briefly, any other host in general terms). Uploading the zip and unpacking it in the file manager is easiest.
+- **Route A, Claude puts it live:** if a hosting tool is connected in this conversation (for example a Hostinger connector with file upload), upload the files of `afspraak/` **one by one** into the folder of its own subdomain (golden rule 7), for example `afspraak.<domain>`. Use `public_html/afspraak/` inside the website only if the user explicitly chooses that after hearing the four rules. Never use a "deploy whole website from archive" action: on many hosts that **replaces the entire website**. `geheim/geheim.php` is not in that folder: it goes up as a separate file into `afspraak/` on the server, next to `api.php` (or to the path in `geheim_pad`), and after that the user fills in the mailbox password in it themselves, in the file manager of their host. The check page is red at Mail until that is done. Then create the cron job with the tool if it can, otherwise guide the user through that one step.
+- **Route B, the user uploads:** guide them through the file manager of their host (Hostinger in detail, TransIP, one.com, Strato and IONOS briefly, any other host in general terms). Uploading the zip and unpacking it in the file manager is easiest. **Then the zip must be deleted from the server**, and `geheim.php` goes up separately. The check page turns red when a zip is still there.
 
 Then, as separate steps in this order (see `02`, steps 5 to 8):
 1. the data folder outside the website (when the host allows it);
@@ -89,13 +90,13 @@ Let the user book a test appointment on their own page with their own email addr
 
 Offer to write a short button text and a sentence for their website, emails and social bio, in their language and voice. The link to the list is `https://<their site>/afspraak/`, the link to one type is `.../afspraak/?s=<link name>`.
 
-## Updating an existing page (from 1.0 to 1.1)
+## Updating an existing page
 
-If the user already has the page live: replace every file in `afspraak/` **except** `instellingen.php` and `geheim.php`, and leave the data folder alone. Ask first whether they changed texts in `teksten.php`: if so, keep their copy aside and put their own wording back into the new `teksten.php` (the new file has extra lines the old one lacks). Upload file by file (never a whole-site archive deploy). Nothing in their settings or bookings has to change. Then run `controle.php` and do a test booking. What changed is in `CHANGELOG.md`.
+If the user already has the page live: replace every file in `afspraak/` **except** `instellingen.php` and `geheim.php`, and leave the data folder alone. Ask first whether they changed texts in `teksten.php`: if so, keep their copy aside and put their own wording back into the new `teksten.php` (the new file has extra lines the old one lacks). **Look at the old `lib.php` first:** if `AF_GEHEIM_PAD` at the top holds a path of their own, add `'geheim_pad' => '<that path>',` to `instellingen.php` before you replace `lib.php`; otherwise the page no longer finds the key and the data folder. Coming from 1.2.2 or older, also check three things: delete any `afspraak.zip` that is still in the web folder (if it was there, renew the admin key, the email password and the secret calendar address), the admin key needs at least 24 characters (a new key also means a new cron link), and the calendar address must work over https. Upload file by file (never a whole-site archive deploy). Bookings stay as they are. Then run `controle.php` and do a test booking. What changed is in `CHANGELOG.md`.
 
 ## Limits against abuse (built in)
 
-Every booking sends email from the user's own address, so the page limits how often a guest can book or move (3 bookings per email address per day, 8 per connection per day, 30 per hour or 80 per day for all guests together; moving 3 times a day and 6 times in total; the Move button in the admin screen uses the guest link and counts too, so beyond the limit the owner cancels and books the person in again). When the overall limit is hit the owner gets an email and the admin screen shows a notice; it reopens by itself. Only raise the numbers (`remmen` in `instellingen.php`, see `03`) when the user really expects that many bookings.
+Every booking sends email from the user's own address, so the page limits how often a guest can book or move (3 bookings per email address per day, at most 8 emails a day to one address through booking, moving and cancelling, 8 per connection per day, 30 per hour or 80 per day for all guests together; moving 3 times a day and 6 times in total; the Move button in the admin screen uses the guest link and counts too, so beyond the limit the owner cancels and books the person in again). When the overall limit is hit the owner gets an email and the admin screen shows a notice; it reopens by itself. Only raise the numbers (`remmen` in `instellingen.php`, see `03`) when the user really expects that many bookings.
 
 ## Changing things later
 
@@ -106,7 +107,7 @@ Every booking sends email from the user's own address, so the page limits how of
 
 ## When something goes wrong
 
-Read `05` in the user's language: the most common problems (no times visible, emails not arriving, no reminders, "not set up yet", page shows code or a blank screen, a guest who is told that too many requests are coming in, a guest who must open the link in the email again) with what to check and what to do.
+Read `05` in the user's language: the most common problems (no times visible, emails not arriving, no reminders, "not set up yet", page shows code or a blank screen, a guest who is told that too many requests are coming in, a guest who must open the link in the email again, a damaged file, someone who wants their details deleted) with what to check and what to do.
 
 ## Files
 
@@ -121,7 +122,7 @@ Read `05` in the user's language: the most common problems (no times visible, em
 | `referentie/<taal>/07-*` | Putting the calendar on their own site: a button, a script line (WordPress, custom sites) or a frame (Wix, Squarespace, Jimdo). Offer this after the test booking works |
 | `referentie/antwoorden-voorbeeld.json` | The answers file for `maak.py` |
 | `sjabloon/afspraak/` | The app (PHP and JS): booking page, admin screen, check page, scheduler, texts in three languages |
-| `scripts/maak.py` | Turns the answers into a ready folder, with checks and a new admin key |
+| `scripts/maak.py` | Turns the answers into a ready folder and zip, with checks, and a separate `geheim.php` with a new admin key |
 | `scripts/test.php` | Tests the engine, the calendar reading and every email in all three languages |
 | `scripts/sleutels.py` | Checks that every text has an English and Spanish translation |
 

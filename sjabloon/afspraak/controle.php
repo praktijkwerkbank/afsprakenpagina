@@ -2,16 +2,54 @@
 // Afsprakenpagina: de controlepagina. Laat in gewone taal per punt zien of alles werkt (groen, oranje of rood).
 // Alleen met de beheersleutel (via een formulier, nooit in de link). Uit de skill "afsprakenpagina" van Jens Kemna
 // (Praktijkwerkbank, praktijkwerkbank.nl). Code onder MIT.
+ini_set('display_errors', '0');
 define('AF_APP', 1);
 require __DIR__ . '/lib.php';
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
 $c = af_cfg(); $g = af_geheim();
-$ingelogd = $_SERVER['REQUEST_METHOD'] === 'POST' && strlen($g['sleutel']) >= 16 && hash_equals($g['sleutel'], (string)($_POST['sleutel'] ?? ''));
+$toegang = '';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') { try { $toegang = af_sleutel_check($_POST['sleutel'] ?? ''); } catch (AfOpslagFout $e) { $toegang = 'nee'; } }
+$ingelogd = $toegang === 'ja';
 $punten = [];
 /** $stand: groen, oranje of rood. */
 function punt(&$lijst, $stand, $titel, $uitleg) { $lijst[] = [$stand, $titel, $uitleg]; }
+
+/** Haalt een adres op zoals een bezoeker dat doet, met doorverwijzingen: [statuscode, tekst]. Code 0 = niet gelukt. */
+function haal($url) {
+  if (!function_exists('curl_init')) return [0, ''];
+  $s = ''; $ch = curl_init($url);
+  curl_setopt_array($ch, [CURLOPT_TIMEOUT => 6, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 5, CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+    CURLOPT_WRITEFUNCTION => function ($ch, $deel) use (&$s) { if (strlen($s) > 200000) return 0; $s .= $deel; return strlen($deel); }]);
+  curl_exec($ch); return [(int)curl_getinfo($ch, CURLINFO_HTTP_CODE), $s];
+}
+/** Is een bestand in de datamap via internet te lezen? 'open', 'dicht' of 'onbekend'. $basis = het webadres van de webmap $map. */
+function datamap_test($dir, $echt, $map, $basis) {
+  // Eerst kijken of het adres echt bij deze map hoort: een bestand dat er zeker staat moet te openen zijn. Anders zegt "niet gevonden" niets.
+  $hier = realpath(__DIR__); if (!str_starts_with($hier . '/', $map . '/')) return 'onbekend';
+  [$c0, $t0] = haal($basis . substr($hier, strlen($map)) . '/insluiten.js');
+  $zeker = $c0 === 200 && trim($t0) !== '' && trim($t0) === trim((string)@file_get_contents(__DIR__ . '/insluiten.js'));
+  $code = bin2hex(random_bytes(12)); $proef = $dir . '/proef-' . bin2hex(random_bytes(4)) . '.json';
+  if (@file_put_contents($proef, '{"proef":"' . $code . '"}') === false) return 'onbekend';
+  [$c, $t] = haal($basis . substr($echt, strlen($map)) . '/' . basename($proef));
+  @unlink($proef);
+  if (str_contains($t, $code)) return 'open';
+  return $zeker && in_array($c, [401, 403, 404, 410], true) ? 'dicht' : 'onbekend';
+}
+/** Zip-bestanden in de map van de pagina en een map hoger: [met geheim.php of van deze pagina, andere]. */
+function zips() {
+  $erg = []; $rest = [];
+  foreach ([__DIR__, dirname(__DIR__)] as $m) foreach ((@scandir($m) ?: []) as $n) {
+    if (!preg_match('/\.(zip|tar|tgz|gz|rar|7z)$/i', $n) || !is_file("$m/$n")) continue;
+    $is = $m === __DIR__ || preg_match('/afspra|geheim/i', $n);
+    if (!$is && preg_match('/\.zip$/i', $n) && class_exists('ZipArchive')) {
+      $z = new ZipArchive(); if ($z->open("$m/$n") === true) { for ($i = 0; $i < min($z->numFiles, 20000); $i++) if (basename((string)$z->getNameIndex($i)) === 'geheim.php') { $is = true; break; } $z->close(); }
+    }
+    if ($is) $erg[] = $n; else $rest[] = $n;
+  }
+  return [$erg, $rest];
+}
 
 if ($ingelogd) {
   $nu = time();
@@ -19,31 +57,43 @@ if ($ingelogd) {
   punt($punten, version_compare(PHP_VERSION, '8.0.0', '>=') ? 'groen' : 'rood', t('PHP-versie {versie}', ['versie' => PHP_VERSION]),
     version_compare(PHP_VERSION, '8.0.0', '>=') ? t('Goed. De pagina heeft PHP 8 of nieuwer nodig.') : t('Te oud. Zet in het beheer van je hosting de PHP-versie op 8.1 of nieuwer.'));
   // 2. Instellingen
-  $voorbeeld = str_contains($c['pagina_url'], 'jouwpraktijk') || str_contains($c['eigenaar']['email'], 'jouwpraktijk');
-  punt($punten, $voorbeeld ? 'rood' : 'groen', t('Instellingen'), $voorbeeld ? t('In instellingen.php staan nog voorbeeldgegevens (jouwpraktijk). Vul je eigen adres en e-mail in.') : t('Je eigen gegevens staan in instellingen.php.'));
+  $voorbeeld = af_voorbeeld();
+  punt($punten, $voorbeeld ? 'rood' : 'groen', t('Instellingen'), $voorbeeld ? t('In instellingen.php staan nog voorbeeldgegevens (example.com). Vul je eigen adres en e-mail in. Tot die tijd kan niemand boeken.') : t('Je eigen gegevens staan in instellingen.php.'));
   // 3. Sleutel
-  punt($punten, strlen($g['sleutel']) >= 24 ? 'groen' : 'oranje', t('Beheersleutel'), strlen($g['sleutel']) >= 24 ? t('Lang genoeg.') : t('Kies een langere sleutel (minstens 24 tekens).'));
+  punt($punten, 'groen', t('Beheersleutel'), t('Lang genoeg.'));
   // 4. Datamap: schrijfbaar en niet van buitenaf te lezen
   $dir = af_dir(); $schrijf = is_dir($dir) && is_writable($dir);
-  $root = realpath((string)($_SERVER['DOCUMENT_ROOT'] ?? '')) ?: ''; $echt = realpath($dir) ?: $dir;
-  $inWeb = $root !== '' && str_starts_with($echt, $root);
+  $root = rtrim(realpath((string)($_SERVER['DOCUMENT_ROOT'] ?? '')) ?: '', '/'); $echt = realpath($dir) ?: $dir; $hier = realpath(__DIR__);
+  $in = fn($map) => $map !== '' && str_starts_with($echt . '/', $map . '/');
+  // Een webmap van een ander (sub)domein: public_html, www, httpdocs of htdocs ergens in het pad (/var/www zelf telt niet).
+  $anderWeb = (bool)preg_match('#/(public_html|www|htdocs|httpdocs|wwwroot|html)(/|$)#i', preg_replace('#^/var/www(?=/)#', '', $echt));
   if (!$schrijf) punt($punten, 'rood', t('Datamap'), t('De map {map} bestaat niet of de pagina mag er niet in schrijven. Maak de map aan in het bestandsbeheer van je hosting.', ['map' => $dir]));
-  elseif (!$inWeb) punt($punten, 'groen', t('Datamap'), t('De boekingen staan buiten je website, waar niemand ze via internet kan openen.'));
-  else {
-    $proef = $dir . '/proef-' . bin2hex(random_bytes(4)) . '.txt'; @file_put_contents($proef, 'proef');
-    $url = ((($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off') ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? '') . substr($echt, strlen($root)) . '/' . basename($proef);
-    $code = 0;
-    if (function_exists('curl_init')) { $ch = curl_init($url); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 6, CURLOPT_NOBODY => true]); curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch); }
-    @unlink($proef);
-    if ($code === 200) punt($punten, 'rood', t('Datamap'), t('De boekingen zijn via internet te lezen. Zet de datamap buiten je website (zie stap "Datamap" in het stappenplan) of vraag je host om .htaccess aan te zetten.'));
-    elseif ($code === 0) punt($punten, 'oranje', t('Datamap'), t('De boekingen staan in je website. De beveiliging kon niet getest worden. Zet de map liever buiten je website.'));
-    else punt($punten, 'groen', t('Datamap'), t('De boekingen staan in je website, maar zijn afgeschermd (getest: niet te openen via internet).'));
+  elseif ($in($hier) || $in($root)) {
+    $u = parse_url($c['pagina_url']); $host = ($u['scheme'] ?? 'https') . '://' . ($u['host'] ?? '') . (isset($u['port']) ? ':' . $u['port'] : '');
+    $stand = $in($hier) ? datamap_test($dir, $echt, $hier, rtrim($c['pagina_url'], '/')) : datamap_test($dir, $echt, $root, $host);
+    if ($stand === 'open') punt($punten, 'rood', t('Datamap'), t('De boekingen zijn via internet te lezen. Zet de datamap buiten je website (zie stap "Datamap" in het stappenplan) of vraag je host om .htaccess aan te zetten.'));
+    elseif ($stand === 'dicht') punt($punten, 'groen', t('Datamap'), t('De boekingen staan in je website, maar zijn afgeschermd (getest: niet te openen via internet).'));
+    else punt($punten, 'oranje', t('Datamap'), t('De boekingen staan in je website. De beveiliging kon niet getest worden. Zet de map liever buiten je website.'));
   }
+  elseif ($root === '' || $anderWeb) punt($punten, 'oranje', t('Datamap'), t('De datamap {map} ligt buiten deze pagina, maar misschien wel in de webmap van een andere website van je. Dan zijn de boekingen via dat adres te lezen. Zet de map naast public_html, niet erin.', ['map' => $echt]));
+  else punt($punten, 'groen', t('Datamap'), t('De boekingen staan buiten je website, waar niemand ze via internet kan openen.'));
+  // De gegevensbestanden zelf
+  $stuk = '';
+  foreach ([af_boekingen_pad(), af_soorten_pad()] as $f) { try { af_lees($f); } catch (AfOpslagFout $e) { $stuk = basename($f); } }
+  if ($stuk !== '') punt($punten, 'rood', t('Gegevens'), t('Het bestand {bestand} is beschadigd of niet te lezen. Er kan niet geboekt worden, zodat er niets overschreven wordt. Zet de nieuwste kopie uit de map kopie in de datamap terug.', ['bestand' => $stuk]));
+  // Zip-bestanden: die kan iedereen downloaden die de naam raadt
+  [$erg, $rest] = zips();
+  if ($erg) punt($punten, 'rood', t('Zip-bestand op je website'), t('Wis {bestand} uit het bestandsbeheer. Iedereen die de naam raadt kan het downloaden. Zat geheim.php erin, maak dan een nieuwe beheersleutel, een nieuw mailwachtwoord en een nieuw geheim agenda-adres.', ['bestand' => implode(', ', $erg)]));
+  elseif ($rest) punt($punten, 'oranje', t('Zip-bestand op je website'), t('In de map boven deze pagina staat {bestand}. Iedereen die de naam raadt kan het downloaden. Heb je het niet meer nodig, wis het dan.', ['bestand' => implode(', ', array_slice($rest, 0, 5))]));
+  // Een tussenlaag zoals Cloudflare: heeft elke bezoeker hier hetzelfde adres?
+  $via = trim((string)($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['HTTP_X_REAL_IP'] ?? explode(',', (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''))[0]));
+  if ($via !== '' && $via !== (string)($_SERVER['REMOTE_ADDR'] ?? '')) punt($punten, 'oranje', t('Rem per verbinding'), t('Je website zit achter een tussenlaag, zoals Cloudflare. Mogelijk telt de pagina alle bezoekers als een verbinding, en dan kunnen ze samen maar {n} keer per dag boeken. Ook kan een vreemde die tien keer een foute beheersleutel intikt jou dan een kwartier buitensluiten; wis in dat geval sleutel-pogingen.json in de datamap. Vraag je host om het echte bezoekersadres door te geven: dat lost beide op. Voor het boeken kun je ook per_verbinding_per_dag hoger maken bij remmen in instellingen.php.', ['n' => af_rem('per_verbinding_per_dag', AF_MAX_PER_IP_DAG)]));
   // 5. Agenda
   if ($g['ical'] === '') punt($punten, 'oranje', t('Agenda'), t('Er is geen agenda gekoppeld. De pagina kijkt dan alleen naar de eigen boekingen en kan dubbel boeken met andere afspraken.'));
   else { $ag = af_agenda_bezet($nu, $nu + 7 * 86400); punt($punten, $ag['ok'] ? 'groen' : 'rood', t('Agenda'), $ag['ok'] ? t('Je agenda is bereikbaar ({n} bezette blokken in de komende week).', ['n' => count($ag['bezet'])]) : t('Je agenda is niet bereikbaar. Controleer het geheime iCal-adres in geheim.php.')); }
   // 6. Mail
-  if (!empty($_POST['testmail'])) {
+  if ($g['smtp']['host'] !== '' && (string)$g['smtp']['wachtwoord'] === '') punt($punten, 'rood', t('Mail'), t('Het wachtwoord van je mailbox is nog leeg, dus er gaat geen mail weg. Vul het zelf in geheim.php op de server in, bij wachtwoord.'));
+  elseif (!empty($_POST['testmail']) && !$voorbeeld) {
     $mail = ['aan' => $c['eigenaar']['email'], 'onderwerp' => t('Testmail van je afsprakenpagina'), 'html' => af_mail_omhulsel(af_p(af_h(t('Deze mail komt van de controlepagina. Komt hij aan, dan werkt het mailen.'))) . af_groet(), af_merk('')),
       'tekst' => t('Deze mail komt van de controlepagina. Komt hij aan, dan werkt het mailen.'), 'ics' => null, 'methode' => 'REQUEST'];
     $ok = af_verstuur(af_merk(''), $mail);
@@ -52,11 +102,11 @@ if ($ingelogd) {
   // 7. Planner (cron)
   $laatst = af_cron_laatst();
   if ($laatst >= $nu - 1800) punt($punten, 'groen', t('Planner (cronjob)'), t('Draaide {n} minuten geleden. Herinneringen gaan op tijd uit.', ['n' => max(0, intdiv($nu - $laatst, 60))]));
-  else punt($punten, 'rood', t('Planner (cronjob)'), ($laatst ? t('Draaide voor het laatst {moment}.', ['moment' => date('Y-m-d H:i', $laatst)]) . ' ' : t('Heeft nog nooit gedraaid.') . ' ')
+  else punt($punten, 'rood', t('Planner (cronjob)'), ($laatst ? t('Draaide voor het laatst {moment}.', ['moment' => (new DateTime('@' . $laatst))->setTimezone(af_tz())->format('Y-m-d H:i')]) . ' ' : t('Heeft nog nooit gedraaid.') . ' ')
     . t('Zonder planner gaan er GEEN herinneringen uit. Stel in het beheer van je hosting een cronjob in die elk kwartier dit draait: {opdracht}', ['opdracht' => 'php ' . __DIR__ . '/cron.php'])
     . ' ' . t('Kan je host alleen een webadres aanroepen, of heeft hij geen cronjobs, gebruik dan deze link (bijvoorbeeld bij cron-job.org): {link}', ['link' => af_cron_url()]));
   // 8. Videogesprek
-  $online = false; foreach (af_soorten_alle() as $s) if (in_array('online', af_soort_volledig($s)['plekken'], true) && empty($s['uit'])) $online = true;
+  $online = false; if ($stuk === '') foreach (af_soorten_alle() as $s) if (in_array('online', af_soort_volledig($s)['plekken'], true) && empty($s['uit'])) $online = true;
   if ($online) punt($punten, $c['vergaderlink'] !== '' ? 'groen' : 'oranje', t('Videogesprek'), $c['vergaderlink'] !== '' ? t('De vaste link staat erin.') : t('Er is geen vaste link voor je videogesprekken ingevuld (vergaderlink in instellingen.php). Gasten krijgen dan geen link in hun bevestiging.'));
 }
 $kleur = ['groen' => '#15803D', 'oranje' => '#B45309', 'rood' => '#B91C1C'];
@@ -64,14 +114,14 @@ $teken = ['groen' => '✓', 'oranje' => '!', 'rood' => '✗'];
 $woord = ['groen' => t('In orde'), 'oranje' => t('Let op'), 'rood' => t('Moet nog')];
 ?><!doctype html>
 <html lang="<?= af_taal() ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?= af_h(t('Controle afsprakenpagina')) ?></title>
-<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="afspraak.css?v=2">
+<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="afspraak.css?v=5">
 <style>.ct{max-width:760px;margin:0 auto;padding:32px 20px 64px}.ct h1{font-size:30px;letter-spacing:-.03em;margin:0 0 8px}.ct li{list-style:none;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--lijn)}.ct ul{padding:0;margin:20px 0}.ct .tk{width:30px;height:30px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:800}.ct small{display:block;font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase}.ct code{word-break:break-all;background:#fff;padding:2px 6px;border-radius:6px;border:1px solid var(--lijn)}</style>
 <?php if ($c['kleuren']['accent'] ?? '') echo '<style>:root{--accent:' . af_h($c['kleuren']['accent']) . ';--accent-tekst:' . af_h($c['kleuren']['accent_tekst'] ?? '#fff') . '}</style>'; ?>
 </head><body><main class="ct">
 <h1><?= af_h(t('Controle afsprakenpagina')) ?></h1>
 <?php if (!$ingelogd): ?>
 <p class="af-sub"><?= af_h(t('Vul je beheersleutel in. Dan zie je per punt of alles werkt.')) ?></p>
-<?php if ($_SERVER['REQUEST_METHOD'] === 'POST') echo '<p class="af-fout">' . af_h(strlen($g['sleutel']) < 16 ? t('Er staat nog geen beheersleutel in geheim.php.') : t('Deze sleutel klopt niet.')) . '</p>'; ?>
+<?php if ($toegang !== '') echo '<p class="af-fout">' . af_h($g['sleutel'] === '' ? t('Er staat nog geen beheersleutel in geheim.php.') : ['te_kort' => t('Je beheersleutel is te kort. Zet in geheim.php een sleutel van minstens 24 tekens.'), 'geblokkeerd' => t('Te vaak een verkeerde sleutel. Probeer het over een kwartier opnieuw. Blijft dit terugkomen terwijl je zelf niets verkeerd intikt, wis dan het bestand sleutel-pogingen.json in je datamap.')][$toegang] ?? t('Deze sleutel klopt niet.')) . '</p>'; ?>
 <form method="post" class="af-form"><div class="af-veld"><label for="s"><?= af_h(t('Beheersleutel')) ?></label><input id="s" name="sleutel" type="password" autocomplete="current-password" required style="width:100%;min-height:48px;border:1px solid var(--lijn);border-radius:12px;padding:12px"></div>
 <label class="af-keus"><input type="checkbox" name="testmail" value="1"><span><?= af_h(t('Stuur ook een testmail naar mezelf')) ?></span></label>
 <div class="af-knoppen"><button class="af-knop" type="submit"><?= af_h(t('Controleer')) ?></button></div></form>
