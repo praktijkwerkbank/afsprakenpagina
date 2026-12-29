@@ -39,6 +39,9 @@ function alleen_eigenaar() {
 // Een rij in boekingen.json die niet heel is (zie af_rij_heel in lib.php) telt nergens mee en legt de pagina niet plat.
 // De eigen keuring is er alleen voor het moment dat lib.php nog de oude is.
 function rij_heel($b) { return function_exists('af_rij_heel') ? af_rij_heel($b) : is_array($b) && is_int($b['start'] ?? null) && is_int($b['einde'] ?? null) && is_int($b['geboekt_op'] ?? null) && $b['einde'] > $b['start'] && is_string($b['status'] ?? null) && is_string($b['token'] ?? null) && is_string($b['soort_slug'] ?? null) && is_string($b['soort_naam'] ?? null); }
+// De eigen afspraak staat ook in de agenda; bij verzetten mag die het nieuwe moment niet blokkeren. Alleen dat ene blok vervalt.
+// Is lib.php nog de oude, dan is niet bekend welk blok dat is en vervalt er niets.
+function zonder_eigen($bezet, $wie, $b) { return function_exists('af_bezet_zonder_eigen') ? af_bezet_zonder_eigen($bezet, $wie, $b) : $bezet; }
 define('AGENDA_FOUT', t('Mijn agenda is even niet bereikbaar. Probeer het over een paar minuten nog eens.'));
 
 function vrije_tijden($s, $nu, $zonder = null) {
@@ -47,11 +50,7 @@ function vrije_tijden($s, $nu, $zonder = null) {
   $boekingen = af_lees(af_boekingen_pad());
   [$eigen, $perDag] = af_eigen_bezet($boekingen, $zonder);
   $bezet = $ag['bezet'];
-  if ($zonder !== null && isset($boekingen[$zonder])) {
-    // De eigen afspraak staat ook in de agenda; die mag het nieuwe moment niet blokkeren.
-    $b = $boekingen[$zonder];
-    $bezet = array_values(array_filter($bezet, fn($x) => !($x[0] === $b['start'] && $x[1] === $b['einde'])));
-  }
+  if ($zonder !== null && isset($boekingen[$zonder])) $bezet = zonder_eigen($bezet, $ag['wie'] ?? null, $boekingen[$zonder]);
   return af_slots($s, $nu, array_merge($bezet, $eigen), $perDag);
 }
 /** Het afspraaktype met de duur en pauzes van een bestaande afspraak: die houdt ze ook als het type daarna is aangepast of uitgezet. */
@@ -292,7 +291,7 @@ if ($a === 'verzet') {
     if (!$isEigenaar && (count($vz) >= AF_MAX_VERZET_24U || (int)($b['verzet_aantal'] ?? 0) >= AF_MAX_VERZET_TOTAAL || af_gastmails($alle, af_email_kern($b['email']), $nu) >= AF_MAX_MAILS_24U))
       return ['ok' => false, 'code' => 'teveel', 'fout' => t('Deze afspraak is al een paar keer verzet. Mail {adres}, dan zoeken we samen een moment.', ['adres' => af_merk($s)['contact']])];
     [$eigen, $perDag] = af_eigen_bezet($alle, $token);
-    $bezet = array_values(array_filter($ag['bezet'], fn($x) => !($x[0] === $b['start'] && $x[1] === $b['einde'])));
+    $bezet = zonder_eigen($ag['bezet'], $ag['wie'] ?? null, $b);
     if (!in_array($start, af_slots($s, $nu, array_merge($bezet, $eigen), $perDag), true)) return ['ok' => false, 'code' => 'bezet', 'fout' => t('Dit moment is net weg. Kies een ander tijdstip.')];
     if (!$isEigenaar) { $vz[] = $nu; $b['verzet_log'] = $vz; $b['verzet_aantal'] = (int)($b['verzet_aantal'] ?? 0) + 1; }
     $b['verzet_van_start'] = $b['start']; $b['verzet_op'] = $nu; $b['einde'] = $start + (is_int($b['duur_min'] ?? null) && $b['duur_min'] > 0 ? $b['duur_min'] * 60 : max(60, $b['einde'] - $b['start'])); $b['start'] = $start;

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.6 (29 december 2026)
+
+**Heb je de pagina al live?** Vervang `api.php` en `lib.php`; de volgorde maakt niet uit. `instellingen.php`, `geheim.php` en je datamap blijven staan. Kom je van 1.2.4 of ouder, lees dan ook wat er onder 1.2.5 staat.
+
+- **Verzetten haalt alleen nog de eigen afspraak uit je agenda.** Stond er in je agenda een andere afspraak op precies hetzelfde moment als de afspraak die verzet werd, dan verdween die bij het verzetten ook uit beeld en kon de gast een tijd kiezen die ermee overlapt. Nu herkent de pagina de eigen afspraak aan de uitnodiging in je agenda. Staat die uitnodiging niet in je agenda, bijvoorbeeld omdat je de afspraak er met de hand in zette, dan kan de gast alleen verzetten naar een tijd die niet met het oude moment en de pauze eromheen overlapt. Dat geldt alleen als er op dat moment nog iets in je agenda staat. Na het bijwerken werkt de pagina nog even met de bewaarde stand van de oude versie, meestal een paar minuten en hooguit zes uur als je agenda niet bereikbaar is; zo lang kan een gast niet naar een overlappende tijd verzetten. Hoofdletters in de uitnodiging maken niet uit.
+- **Een reeks met een vast aantal keren mist de laatste keer niet meer** als een van de keren in het uur valt dat bij de zomertijd wordt overgeslagen. Die keer blijft bezet en telt niet mee voor het aantal. Dat kan per overgeslagen uur een keer te veel bezet geven, nooit een te weinig.
+- **Een einde van een reeks als datum telt tot die dag voorbij is**, ook op de dag van 25 uur.
+- **Dezelfde maand twee keer in een herhaalregel telt als een keer.** Eerder kostte dat een keer van het aantal.
+- **Een hele dag in een reeks die de pagina niet begrijpt** telt een volle dag mee voor de pagina die reeks als voorbij ziet.
+- **Goed om te weten:** een einde van een reeks dat de pagina niet kan lezen, telt als geen einde. De reeks blijft dan bezet geven; dat is aan de veilige kant. Initialen als A.B. en verbindingstekens tussen letters in sommige schriften blijven in een naam staan.
+
 ## 1.2.5 (29 december 2026)
 
 **Heb je de pagina al live?** Vervang `api.php`, `cron.php`, `lib.php`, `controle.php` en `teksten.php`, met `cron.php` als eerste of tussen twee rondes van de planner in. `instellingen.php`, `geheim.php` en je datamap blijven staan. Open daarna `controle.php` en kijk bij Agenda. Kom je van 1.2.2 of ouder, doe dan eerst de vier punten onder 1.2.3.

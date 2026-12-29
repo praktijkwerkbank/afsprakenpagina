@@ -570,7 +570,7 @@ function af_agenda_bezet($van, $tot, $vers = false) {
   // boeken werkt gewoon door, maar controle.php is dan niet groen.
   $raak = function ($c) use ($foutmerk) {
     clearstatcache(true, $foutmerk);
-    $u = ['bezet' => $c['bezet'], 'ok' => true, 'bron' => 'cache', 'op' => $c['op']];
+    $u = ['bezet' => $c['bezet'], 'wie' => $c['wie'] ?? null, 'ok' => true, 'bron' => 'cache', 'op' => $c['op']];
     if (!is_file($foutmerk)) return $u;
     $merk = trim((string)@file_get_contents($foutmerk, false, null, 0, 32));
     return $u + ['reden' => str_starts_with($merk, 'lezen') ? 'lezen' : 'ophalen', 'bij' => preg_match('/^lezen (\d{4}-\d\d-\d\d)$/D', $merk, $m) ? $m[1] : ''];
@@ -587,7 +587,7 @@ function af_agenda_bezet($van, $tot, $vers = false) {
     $reden = $merk === null ? '' : (str_starts_with($merk, 'lezen') ? 'lezen' : 'ophalen');
     $bij = $merk !== null && preg_match('/^lezen (\d{4}-\d\d-\d\d)$/D', $merk, $m) ? $m[1] : '';
     $c = af_lees($cache, null, true);
-    return $past($c, 6 * 3600) ? ['bezet' => $c['bezet'], 'ok' => true, 'bron' => 'oud', 'op' => $c['op'], 'reden' => $reden, 'bij' => $bij] : ['bezet' => [], 'ok' => false, 'bron' => 'fout', 'op' => 0, 'reden' => $reden, 'bij' => $bij];
+    return $past($c, 6 * 3600) ? ['bezet' => $c['bezet'], 'wie' => $c['wie'] ?? null, 'ok' => true, 'bron' => 'oud', 'op' => $c['op'], 'reden' => $reden, 'bij' => $bij] : ['bezet' => [], 'ok' => false, 'bron' => 'fout', 'op' => 0, 'reden' => $reden, 'bij' => $bij];
   };
   $net_mis = function () use ($foutmerk) { clearstatcache(true, $foutmerk); return is_file($foutmerk) && filemtime($foutmerk) > time() - 60; };
   if ($net_mis()) return $terug();   // net mislukt: een minuut lang niet opnieuw proberen, anders houdt een trage agenda de hele site bezet
@@ -610,13 +610,13 @@ function af_agenda_bezet($van, $tot, $vers = false) {
     $van0 = intdiv($van, 86400) * 86400 - 86400; $tot0 = (intdiv(max($tot, time() + 130 * 86400), 86400) + 4) * 86400;
     $ics = af_agenda_haal($ical);
     // Loopt het lezen stuk op een vreemde waarde in de agenda, dan telt de agenda als even onbereikbaar: de bewaarde stand vangt het op.
-    $waar = null;
-    try { $bezet = is_string($ics) ? af_ics_bezet($ics, $van0, $tot0, $waar) : null; }
+    $waar = null; $wie = null;
+    try { $bezet = is_string($ics) ? af_ics_bezet($ics, $van0, $tot0, $waar, null, $wie) : null; }
     catch (Throwable $e) { $bezet = null; af_log('agenda niet te lezen: ' . get_class($e) . ' in ' . basename($e->getFile()) . ':' . $e->getLine()); }
     if ($bezet === null) { @file_put_contents($foutmerk, is_string($ics) ? 'lezen' . (is_string($waar) ? ' ' . $waar : '') : 'ophalen', LOCK_EX); return $terug(); }
-    af_schrijf($cache, function (&$j) use ($van0, $tot0, $bezet) { $j = ['op' => time(), 'van' => $van0, 'tot' => $tot0, 'bezet' => $bezet]; }, true);
+    af_schrijf($cache, function (&$j) use ($van0, $tot0, $bezet, $wie) { $j = ['op' => time(), 'van' => $van0, 'tot' => $tot0, 'bezet' => $bezet, 'wie' => $wie]; }, true);
     if (is_file($foutmerk)) @unlink($foutmerk);
-    return ['bezet' => $bezet, 'ok' => true, 'bron' => 'vers', 'op' => time()];
+    return ['bezet' => $bezet, 'wie' => $wie, 'ok' => true, 'bron' => 'vers', 'op' => time()];
   } finally { flock($slot, LOCK_UN); fclose($slot); }
 }
 /** De agenda als tekst, of false. Altijd via https (een http- of webcal-adres wordt https), ook na een doorverwijzing, en met een harde maat. */
@@ -733,9 +733,10 @@ function af_ics_regel_begrepen($r, DateTime $start, $tijd = null) {
  *  klopt, een herhaling per uur, een deel van een herhaling dat hier niet uitgewerkt wordt), dan is de hele agenda niet te lezen.
  *  Liever geen tijden tonen dan een tijd aanbieden waarop je bezet bent. Twee uitzonderingen: wat alleen te veel bezet kan geven
  *  blijft gewoon staan, en een item waarvan vaststaat dat het voor het venster is afgelopen telt niet mee.
- *  $waar krijgt de begindatum (jjjj-mm-dd) van het item dat niet te lezen was, als die bekend is; nooit de titel of iets anders. */
-function af_ics_bezet($ics, $van, $tot, &$waar = null, $stdTz = null) {
-  $waar = null;
+ *  $waar krijgt de begindatum (jjjj-mm-dd) van het item dat niet te lezen was, als die bekend is; nooit de titel of iets anders.
+ *  $wie krijgt per blok, in dezelfde volgorde, het merk van het item waar het uit komt (af_uid_merk), of '' als het geen UID heeft. */
+function af_ics_bezet($ics, $van, $tot, &$waar = null, $stdTz = null, &$wie = null) {
+  $waar = null; $wie = null; $merken = [];
   $stdTz = $stdTz ?? af_tz(); $items = af_ics_items($ics); if ($items === null) return null;
   $uit = []; $dagen = ['SU' => 0, 'MO' => 1, 'TU' => 2, 'WE' => 3, 'TH' => 4, 'FR' => 5, 'SA' => 6];
   // Een verplaatste of afgezegde losse keer uit een reeks staat als eigen item met RECURRENCE-ID: het oude moment telt dan niet meer.
@@ -771,7 +772,11 @@ function af_ics_bezet($ics, $van, $tot, &$waar = null, $stdTz = null) {
     // even veel seconden als de eerste keer, of dezelfde kloktijd als einde, gerekend vanaf de datum en tijd zoals ze in de agenda staan
     // en in de zone van het begin. Dat geeft hooguit te veel bezet.
     $klokSec = fn(DateTime $x) => (new DateTime($x->format('Y-m-d H:i:s'), new DateTimeZone('UTC')))->getTimestamp();
-    $kaalBegin = preg_match('/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?)?/', $p['DTSTART'][0], $kb) ? gmmktime((int)($kb[4] ?? 0), (int)($kb[5] ?? 0), (int)($kb[6] ?? 0), (int)$kb[2], (int)$kb[3], (int)$kb[1]) : $klokSec($start);
+    // De kale datum en kloktijd zoals ze in de agenda staan. Daarmee wordt elke keer van een reeks opnieuw opgebouwd: het begin zelf
+    // kan al verschoven zijn als dat uur die dag niet bestaat (zomertijd; in sommige landen is dat middernacht).
+    if (!preg_match('/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?)?/', $p['DTSTART'][0], $km)) return null;
+    $datum0 = [(int)$km[1], (int)$km[2], (int)$km[3]]; $tijd = [(int)($km[4] ?? 0), (int)($km[5] ?? 0), (int)($km[6] ?? 0)];
+    $kaalBegin = gmmktime($tijd[0], $tijd[1], $tijd[2], $datum0[1], $datum0[2], $datum0[0]);
     $wand = $duurInt || !isset($p['DTEND']) || $p['DTEND'][0] === '' ? null : $klokSec((clone $einde)->setTimezone($start->getTimezone())) - $kaalBegin;
     $lengteVan = function (DateTime $s) use ($duur, $duurInt, $wand, $klokSec, $start) {
       $eigen = $s; $s = (clone $s)->setTimezone($start->getTimezone());
@@ -781,10 +786,6 @@ function af_ics_bezet($ics, $van, $tot, &$waar = null, $stdTz = null) {
       if ($wand === null || $wand <= 0) return $duur;
       return max($duur, (new DateTime(gmdate('Y-m-d H:i:s', $klokSec($s) + $wand), $s->getTimezone()))->getTimestamp() - $a);
     };
-    // De kale datum en kloktijd zoals ze in de agenda staan. Daarmee wordt elke keer van een reeks opnieuw opgebouwd: het begin zelf
-    // kan al verschoven zijn als dat uur die dag niet bestaat (zomertijd; in sommige landen is dat middernacht).
-    if (!preg_match('/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?)?/', $p['DTSTART'][0], $km)) return null;
-    $datum0 = [(int)$km[1], (int)$km[2], (int)$km[3]]; $tijd = [(int)($km[4] ?? 0), (int)($km[5] ?? 0), (int)($km[6] ?? 0)];
     $dagnr = fn($j, $m, $d) => intdiv(gmmktime(12, 0, 0, $m, $d, $j), 86400);
     // Een hele dag loopt van middernacht tot middernacht in de eigen zone, hoe lang die dag ook duurt (23 of 25 uur bij de zomertijd).
     // Het aantal dagen komt uit de datums zelf, niet uit de seconden ertussen. Nul dagen telt als een dag.
@@ -799,11 +800,12 @@ function af_ics_bezet($ics, $van, $tot, &$waar = null, $stdTz = null) {
       elseif (!$eindeDag && $einde && (clone $einde)->setTimezone($stdTz)->format('H:i:s') === '00:00:00') { $el = (clone $einde)->setTimezone($stdTz); $dagN = max(1, $dagnr((int)$el->format('Y'), (int)$el->format('n'), (int)$el->format('j')) - $dagnr(...$datum0)); }
     }
     $gezien = [];
-    $voegToe = function (DateTime $s, $lengte = null) use (&$uit, &$gezien, $lengteVan, $dagN, $van, $tot, $over) {
+    $merk = af_uid_merk($p['UID'][0] ?? '');
+    $voegToe = function (DateTime $s, $lengte = null) use (&$uit, &$merken, $merk, &$gezien, $lengteVan, $dagN, $van, $tot, $over) {
       $a = $s->getTimestamp(); $l = $lengte ?? ($dagN !== null ? max(0, (clone $s)->setDate((int)$s->format('Y'), (int)$s->format('n'), (int)$s->format('j') + $dagN)->setTime(0, 0)->getTimestamp() - $a) : $lengteVan($s));
       if (isset($over[$a]) || (isset($gezien[$a]) && $gezien[$a] >= $l)) return;   // hetzelfde begin telt een keer, met de langste lengte
       $gezien[$a] = $l;
-      if ($a < $tot && $a + $l > $van) $uit[] = [$a, $a + $l];
+      if ($a < $tot && $a + $l > $van) { $uit[] = [$a, $a + $l]; $merken[] = $merk; }
     };
     foreach ($p['RDATE'] as [$w, $params]) foreach (explode(',', $w) as $e) {
       $e = trim($e); if ($e === '') continue;
@@ -829,13 +831,21 @@ function af_ics_bezet($ics, $van, $tot, &$waar = null, $stdTz = null) {
       $r[$k] = $v;
     }
     // UNTIL met Z is exact. Zonder Z telt de ruimste lezing: in de zone van het begin of in de eigen zone. Alleen een datum is die hele dag.
-    $until = null; if (isset($r['UNTIL'])) { [$u, $uDag] = af_ics_tijd($r['UNTIL'], [], $start->getTimezone()); if ($u) { $u2 = new DateTime($u->format('Y-m-d H:i:s'), $stdTz); if ($uDag) { $u->setTime(23, 59, 59); $u2->setTime(23, 59, 59); } $until = str_ends_with($r['UNTIL'], 'Z') ? $u->getTimestamp() : max($u->getTimestamp(), $u2->getTimestamp()); }}
+    // Een UNTIL die niet te lezen is telt als geen einde: dat geeft hooguit te veel bezet.
+    $until = null; if (isset($r['UNTIL'])) { [$u, $uDag] = af_ics_tijd($r['UNTIL'], [], $start->getTimezone()); if ($u) {
+      $u2 = new DateTime($u->format('Y-m-d H:i:s'), $stdTz);
+      // alleen een datum: tot de volgende datum begint, in beide zones (een dag kan 25 uur duren)
+      $totDag = fn(DateTime $x) => (clone $x)->setDate((int)$x->format('Y'), (int)$x->format('n'), (int)$x->format('j') + 1)->setTime(0, 0)->getTimestamp() - 1;
+      // De grens van 23:59:59 telt ook mee: waar de klok om 23:00 een uur vooruit springt (Groenland) schuift de laatste keer over middernacht.
+      $until = $uDag ? max($totDag($u), $totDag($u2), (clone $u)->setTime(23, 59, 59)->getTimestamp(), (clone $u2)->setTime(23, 59, 59)->getTimestamp()) : (str_ends_with($r['UNTIL'], 'Z') ? $u->getTimestamp() : max($u->getTimestamp(), $u2->getTimestamp()));
+    }}
     if ($meer || $kapot || !af_ics_regel_begrepen($r, $start, $tijd)) {
       // Niet begrepen. Alleen als vaststaat dat de reeks voor het venster is afgelopen, mag hij overgeslagen worden.
-      $laatste = $until !== null && !$meer ? $until + $duur + 7200 : null;   // twee uur ruim: een keer kan door een klokwissel langer duren dan de eerste
+      $ruim = max($duur, ($dagN ?? 0) * 86400) + 7200;   // twee uur ruim: een keer kan door een klokwissel langer duren dan de eerste; een hele dag telt per dag
+      $laatste = $until !== null && !$meer ? $until + $ruim : null;
       $eenheid = ['HOURLY' => 3600, 'MINUTELY' => 60, 'SECONDLY' => 1][$r['FREQ'] ?? ''] ?? 0;
       if ($laatste === null && $eenheid && !$meer && !$kapot && preg_match('/^[1-9]\d{0,6}$/D', $r['COUNT'] ?? '') && preg_match('/^[1-9]\d{0,4}$/D', $r['INTERVAL'] ?? '1') && !array_filter(array_keys($r), fn($k) => str_starts_with((string)$k, 'BY')))
-        $laatste = $startTs + (int)$r['COUNT'] * (int)($r['INTERVAL'] ?? 1) * $eenheid + $duur + 7200;
+        $laatste = $startTs + (int)$r['COUNT'] * (int)($r['INTERVAL'] ?? 1) * $eenheid + $ruim;
       if ($laatste !== null && $laatste < $van) continue;
       return null;
     }
@@ -853,16 +863,21 @@ function af_ics_bezet($ics, $van, $tot, &$waar = null, $stdTz = null) {
     };
     $utc = new DateTimeZone('UTC'); $kaal = new DateTime(sprintf('%04d-%02d-%02d 12:00', ...$datum0), $utc);   // rekenen met datums gebeurt hier, zonder zomertijd
     $opDag = fn(DateTime $k) => $maak((int)$k->format('Y'), (int)$k->format('n'), (int)$k->format('j'));
-    $maanden = !empty($r['BYMONTH']) ? array_map('intval', explode(',', $r['BYMONTH'])) : null; if ($maanden) sort($maanden);
+    $maanden = !empty($r['BYMONTH']) ? array_values(array_unique(array_map('intval', explode(',', $r['BYMONTH'])))) : null; if ($maanden) sort($maanden);
     $weekdagen = [];
     foreach (array_filter(explode(',', $r['BYDAY'] ?? '')) as $d) if (isset($dagen[substr($d, -2)])) $weekdagen[] = $dagen[substr($d, -2)];
     // false = klaar met deze reeks. Keren die buiten de regel vallen (BYMONTH) tellen niet mee voor COUNT. Aanroepen in oplopende volgorde.
-    $geef = function (DateTime $s) use (&$n, $count, $grens, $startTs, $voegToe, $maanden) {
+    $klok = explode(' ', gmdate('G i s', gmmktime($tijd[0], $tijd[1], $tijd[2], 1, 1, 2001)));   // 24:00:00 leest als 0:00:00
+    $geef = function (DateTime $s) use (&$n, $count, $grens, $startTs, $voegToe, $maanden, $heleDag, $klok) {
       $ts = $s->getTimestamp(); if ($ts < $startTs) return true;
       if ($ts > $grens) return false;
       if ($count !== null && $n >= $count) return false;
       if ($maanden && !in_array((int)$s->format('n'), $maanden, true)) return true;
-      $n++; $voegToe($s); return true;
+      // Bestaat de kloktijd die dag niet (het uur dat bij de zomertijd wordt overgeslagen), dan blijft het verschoven blok bezet, maar telt
+      // die keer niet mee voor COUNT: de ene agenda slaat zo'n keer over, de andere schuift hem op. Zo valt bij geen van beide de laatste
+      // keer weg. Het begin zelf en een hele dag tellen altijd.
+      if ($heleDag || $ts === $startTs || explode(' ', $s->format('G i s')) === $klok) $n++;
+      $voegToe($s); return true;
     };
     if ($freq === 'DAILY') {
       $k = clone $kaal; $md = !empty($r['BYMONTHDAY']);
@@ -897,8 +912,9 @@ function af_ics_bezet($ics, $van, $tot, &$waar = null, $stdTz = null) {
     if ($max < 0) return null;   // de reeks is zo lang dat hij niet tot het eind van het venster is uitgeschreven
   }
   $waar = null;
-  usort($uit, fn($a, $b) => $a[0] <=> $b[0]);
-  return $uit;
+  $volg = array_keys($uit); usort($volg, fn($x, $y) => ($uit[$x][0] <=> $uit[$y][0]) ?: ($x <=> $y));
+  $wie = array_map(fn($i) => $merken[$i], $volg);
+  return array_map(fn($i) => $uit[$i], $volg);
 }
 
 // ── Tekst en datum ───────────────────────────────────────────────────────────
@@ -972,6 +988,20 @@ function af_plek_regel($b) {
 // ── Uitnodiging voor de agenda (.ics) ────────────────────────────────────────
 function af_ics_esc($t) { return str_replace(["\\", ";", ",", "\r\n", "\n", "\r"], ["\\\\", "\\;", "\\,", "\\n", "\\n", ''], (string)$t); }
 function af_ics_vouw($regel) { $uit = ''; while (strlen($regel) > 73) { $deel = mb_strcut($regel, 0, 73, 'UTF-8'); $uit .= $deel . "\r\n "; $regel = substr($regel, strlen($deel)); } return $uit . $regel; }
+/** Het merk van een agenda-item: een korte afdruk van de UID (hoofdletters maken niet uit). Zo staat er in de bewaarde stand geen beheerlink. */
+function af_uid_merk($uid) { $uid = strtolower(trim((string)$uid)); return $uid === '' ? '' : substr(hash('sha256', $uid), 0, 16); }
+/** De agendablokken zonder de eigen afspraak $b, voor het verzetten: die mag het nieuwe moment niet blokkeren. Is van elk blok bekend
+ *  uit welk item het komt ($wie, even lang als $bezet), dan vervalt alleen het blok met de UID van de uitnodiging van deze afspraak
+ *  en dezelfde tijden. Is dat niet bekend (een bewaarde stand van een oudere versie), dan vervalt er niets: de gast kan dan even niet
+ *  naar een tijd die met het oude moment overlapt. Een andere afspraak op precies hetzelfde moment blijft dus altijd bezet. */
+function af_bezet_zonder_eigen($bezet, $wie, $b) {
+  $zelfde = fn($x) => is_array($x) && ($x[0] ?? null) === $b['start'] && ($x[1] ?? null) === $b['einde'];
+  $uit = []; $bezet = array_values((array)$bezet);
+  if (!is_array($wie) || count($wie) !== count($bezet)) return $bezet;
+  $wie = array_values($wie); $merk = af_uid_merk($b['token'] . '@' . af_uid_domein($b));
+  foreach ($bezet as $i => $x) if (!($zelfde($x) && $wie[$i] === $merk)) $uit[] = $x;
+  return $uit;
+}
 /** Het domein in de UID. Ligt vast na de eerste boeking (ook als pagina_url later verandert), anders vinden agenda's bestaande afspraken niet terug. */
 function af_uid_domein($b) { if (!empty($b['uid_domein'])) return $b['uid_domein']; return parse_url(af_cfg()['pagina_url'], PHP_URL_HOST) ?: 'afspraak.local'; }
 /** $methode: REQUEST (nieuw of verzet) of CANCEL. Dezelfde UID en een oplopend volgnummer: agenda's werken het item bij. */
