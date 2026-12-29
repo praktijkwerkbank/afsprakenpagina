@@ -7,6 +7,7 @@ Abre siempre primero la página de revisión (`controle.php` después de la dire
 - ¿Hay una fecha "No después de" que ya ha pasado?
 - ¿Tu calendario está realmente lleno? Las citas marcadas como "ocupado" también cuentan. Pon como "libre" o "disponible" las citas personales que no deban bloquear tu tiempo.
 - ¿Dice "Ahora mismo no puedo consultar mi agenda"? Entonces la dirección iCal no es correcta. Cópiala de nuevo (mira `04`) y ponla en `geheim.php`.
+- ¿Dice `controle.php` que tu calendario responde pero no se puede leer? Normalmente contiene entonces una cita que se repite cada hora o cada minuto, una cita que se repite de una forma poco habitual, o una cita con una hora o una duración que no es válida. `controle.php` indica la fecha de inicio de esa cita si se puede leer. Quítala de tu calendario o ponla en un calendario aparte. La página sigue funcionando como máximo seis horas con el último estado que pudo leer y después no muestra horas.
 
 ## 2. Los correos no llegan
 - Mira en spam, también en tu propio correo.
@@ -48,5 +49,12 @@ Abre siempre primero la página de revisión (`controle.php` después de la dire
 
 ## 9. Alguien te pide que borres sus datos
 - Abre la pantalla de gestión, pestaña de resumen, y haz clic abajo en "Buscar y borrar a una persona". Se eliminan las citas, las copias de seguridad y las líneas del registro de ese correo. Quita también la cita de tu calendario y los correos de tu buzón: la página no llega hasta ahí.
+
+## 10. Has recibido un correo: tu carpeta de datos se puede leer desde internet
+Una vez al día la página prueba si un archivo de tu carpeta de datos se puede abrir desde internet. Si se puede, recibes un correo. La página sigue aceptando reservas, así que resuélvelo pronto.
+- Pon la carpeta de datos fuera de tu web, en este orden: crea una carpeta junto a tu carpeta web (no dentro de la carpeta de otra web tuya), copia allí los archivos de la carpeta de datos antigua y escribe la ruta nueva en `data` en `geheim.php` (paso 6 de la guía paso a paso). Después abre `controle.php` y mira si Carpeta de datos está en verde. Solo entonces borra la carpeta antigua. Si la quitas antes, la página crea una carpeta nueva y vacía dentro de tu web.
+- O pide a tu hosting que proteja la carpeta. Después abre `controle.php` y mira si Carpeta de datos está en verde.
+- La prueba solo mira la dirección de la propia página. Si la carpeta también se puede abrir desde otro dominio tuyo, la página no lo ve.
+- Los nombres y correos que ya había pueden haberse leído. Piensa si tienes que comunicarlo como una brecha de datos.
 
 ¿No sales de ahí? Haz una captura de la página de revisión y enséñasela a Claude.

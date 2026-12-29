@@ -7,6 +7,7 @@ Open eerst altijd de controlepagina (`controle.php` achter het adres van je pagi
 - Staat er een "Niet na"-datum die al voorbij is?
 - Zit je agenda echt vol? Ook afspraken die op "bezet" staan tellen mee. Zet privéafspraken die je tijd niet mogen blokkeren op "beschikbaar" of "vrij".
 - Staat er "Mijn agenda is even niet bereikbaar"? Dan klopt het iCal-adres niet. Kopieer het opnieuw (zie `04`) en zet het in `geheim.php`.
+- Zegt `controle.php` dat je agenda wel antwoord geeft maar niet te lezen is? Meestal staat er dan een afspraak in die elk uur of elke minuut herhaalt, een afspraak die op een ongewone manier herhaalt, of een afspraak met een tijd of duur die niet klopt. `controle.php` noemt de begindatum van die afspraak als die te lezen is. Haal hem uit je agenda of zet hem in een aparte agenda. De pagina werkt nog hooguit zes uur met de laatste stand die wel te lezen was en toont daarna geen tijden.
 
 ## 2. Mails komen niet aan
 - Kijk bij ongewenste mail, ook bij jezelf.
@@ -48,5 +49,12 @@ Open eerst altijd de controlepagina (`controle.php` achter het adres van je pagi
 
 ## 9. Iemand vraagt je zijn gegevens te wissen
 - Open het beheerscherm, tabblad Overzicht, en klik onderaan op "Zoek en wis een persoon". De afspraken, de reservekopieën en de regels in het logboek van dat e-mailadres verdwijnen dan. Haal de afspraak ook uit je agenda en de mails uit je mailbox: daar kan de pagina niet bij.
+
+## 10. Je kreeg een mail dat je datamap via internet te lezen is
+De pagina test eens per dag of een bestand in je datamap via internet te openen is. Lukt dat, dan krijg je een mail. De pagina blijft boekingen aannemen, dus los het snel op.
+- Zet de datamap buiten je website, in deze volgorde: maak een map naast je webmap (niet in de map van een andere website van je), kopieer de bestanden uit de oude datamap erheen en vul het nieuwe pad in bij `data` in `geheim.php` (stap 6 van het stappenplan). Open dan `controle.php` en kijk of Datamap op groen staat. Verwijder daarna pas de oude map. Haal je hem eerder weg, dan maakt de pagina zelf een nieuwe lege map in je website.
+- Of laat je host de map afschermen. Open daarna `controle.php` en kijk of Datamap op groen staat.
+- De test kijkt alleen naar het adres van de pagina zelf. Is de map ook via een ander domein van je te bereiken, dan ziet de pagina dat niet.
+- De namen en e-mailadressen die er al stonden, kunnen gelezen zijn. Bedenk of je dat moet melden als datalek.
 
 Kom je er niet uit: maak een schermafbeelding van de controlepagina en laat die aan Claude zien.

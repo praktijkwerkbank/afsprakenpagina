@@ -18,7 +18,7 @@ function punt(&$lijst, $stand, $titel, $uitleg) { $lijst[] = [$stand, $titel, $u
 
 /** Haalt een adres op zoals een bezoeker dat doet, met doorverwijzingen: [statuscode, tekst]. Code 0 = niet gelukt. */
 function haal($url) {
-  if (!function_exists('curl_init')) return [0, ''];
+  if (!function_exists('curl_init') || !function_exists('curl_exec')) return [0, ''];
   $s = ''; $ch = curl_init($url);
   curl_setopt_array($ch, [CURLOPT_TIMEOUT => 6, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 5, CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
     CURLOPT_WRITEFUNCTION => function ($ch, $deel) use (&$s) { if (strlen($s) > 200000) return 0; $s .= $deel; return strlen($deel); }]);
@@ -63,24 +63,31 @@ if ($ingelogd) {
   punt($punten, 'groen', t('Beheersleutel'), t('Lang genoeg.'));
   // 4. Datamap: schrijfbaar en niet van buitenaf te lezen
   $dir = af_dir(); $schrijf = is_dir($dir) && is_writable($dir);
-  $root = rtrim(realpath((string)($_SERVER['DOCUMENT_ROOT'] ?? '')) ?: '', '/'); $echt = realpath($dir) ?: $dir; $hier = realpath(__DIR__);
+  $dr = (string)($_SERVER['DOCUMENT_ROOT'] ?? ''); $root = $dr !== '' ? rtrim(realpath($dr) ?: '', '/') : ''; $echt = realpath($dir) ?: $dir; $hier = realpath(__DIR__);
   $in = fn($map) => $map !== '' && str_starts_with($echt . '/', $map . '/');
   // Een webmap van een ander (sub)domein: public_html, www, httpdocs of htdocs ergens in het pad (/var/www zelf telt niet).
   $anderWeb = (bool)preg_match('#/(public_html|www|htdocs|httpdocs|wwwroot|html)(/|$)#i', preg_replace('#^/var/www(?=/)#', '', $echt));
   if (!$schrijf) punt($punten, 'rood', t('Datamap'), t('De map {map} bestaat niet of de pagina mag er niet in schrijven. Maak de map aan in het bestandsbeheer van je hosting.', ['map' => $dir]));
-  elseif ($in($hier) || $in($root)) {
+  else {
+    // lib.php test de map en mailt de eigenaar als hij open staat (af_datamap_keur). Met een oudere lib.php test deze pagina zelf.
+    $nieuw = function_exists('af_datamap_keur') && function_exists('af_datamap_adressen') && function_exists('af_datamap_dagelijks');
     $u = parse_url($c['pagina_url']); $host = ($u['scheme'] ?? 'https') . '://' . ($u['host'] ?? '') . (isset($u['port']) ? ':' . $u['port'] : '');
-    $stand = $in($hier) ? datamap_test($dir, $echt, $hier, rtrim($c['pagina_url'], '/')) : datamap_test($dir, $echt, $root, $host);
+    $binnen = $nieuw ? af_datamap_adressen($dr) !== null : ($in($hier) || $in($root));
+    $stand = $nieuw ? af_datamap_keur() : ($in($hier) ? datamap_test($dir, $echt, $hier, rtrim($c['pagina_url'], '/')) : ($in($root) ? datamap_test($dir, $echt, $root, $host) : ''));
     if ($stand === 'open') punt($punten, 'rood', t('Datamap'), t('De boekingen zijn via internet te lezen. Zet de datamap buiten je website (zie stap "Datamap" in het stappenplan) of vraag je host om .htaccess aan te zetten.'));
-    elseif ($stand === 'dicht') punt($punten, 'groen', t('Datamap'), t('De boekingen staan in je website, maar zijn afgeschermd (getest: niet te openen via internet).'));
-    else punt($punten, 'oranje', t('Datamap'), t('De boekingen staan in je website. De beveiliging kon niet getest worden. Zet de map liever buiten je website.'));
+    elseif ($binnen && $stand === 'dicht') punt($punten, 'groen', t('Datamap'), t('De boekingen staan in je website, maar zijn afgeschermd (getest: niet te openen via internet).'));
+    elseif ($binnen) punt($punten, 'oranje', t('Datamap'), t('De boekingen staan in je website. De beveiliging kon niet getest worden. Zet de map liever buiten je website.'));
+    // Ligt de pagina zelf niet in de webmap die de server opgeeft, dan zegt die webmap niets over waar de datamap te bereiken is.
+    elseif ($root === '' || $anderWeb || ($nieuw && af_pad_onder(__DIR__, $dr) === null)) punt($punten, 'oranje', t('Datamap'), t('De datamap {map} ligt buiten deze pagina, maar misschien wel in de webmap van een andere website van je. Dan zijn de boekingen via dat adres te lezen. Zet de map naast public_html, niet erin.', ['map' => $echt]));
+    else punt($punten, 'groen', t('Datamap'), t('De boekingen staan buiten de website van deze pagina.'));
   }
-  elseif ($root === '' || $anderWeb) punt($punten, 'oranje', t('Datamap'), t('De datamap {map} ligt buiten deze pagina, maar misschien wel in de webmap van een andere website van je. Dan zijn de boekingen via dat adres te lezen. Zet de map naast public_html, niet erin.', ['map' => $echt]));
-  else punt($punten, 'groen', t('Datamap'), t('De boekingen staan buiten je website, waar niemand ze via internet kan openen.'));
   // De gegevensbestanden zelf
   $stuk = '';
   foreach ([af_boekingen_pad(), af_soorten_pad()] as $f) { try { af_lees($f); } catch (AfOpslagFout $e) { $stuk = basename($f); } }
   if ($stuk !== '') punt($punten, 'rood', t('Gegevens'), t('Het bestand {bestand} is beschadigd of niet te lezen. Er kan niet geboekt worden, zodat er niets overschreven wordt. Zet de nieuwste kopie uit de map kopie in de datamap terug.', ['bestand' => $stuk]));
+  // Een rij die niet heel is (cron.php telt ze): die blijft staan, maar krijgt geen herinnering en staat niet in het beheerscherm.
+  $over = (int)@file_get_contents(af_dir() . '/planner-overgeslagen.txt');
+  if ($stuk === '' && $over > 0) punt($punten, 'oranje', t('Gegevens'), t('In boekingen.json staat iets wat de pagina niet kan lezen ({n} keer). Die afspraken blijven in het bestand staan, maar krijgen geen herinnering en staan niet in je beheerscherm. Vergelijk het bestand met de nieuwste kopie in de map kopie in je datamap, of vraag Claude om mee te kijken.', ['n' => $over]));
   // Zip-bestanden: die kan iedereen downloaden die de naam raadt
   [$erg, $rest] = zips();
   if ($erg) punt($punten, 'rood', t('Zip-bestand op je website'), t('Wis {bestand} uit het bestandsbeheer. Iedereen die de naam raadt kan het downloaden. Zat geheim.php erin, maak dan een nieuwe beheersleutel, een nieuw mailwachtwoord en een nieuw geheim agenda-adres.', ['bestand' => implode(', ', $erg)]));
@@ -90,7 +97,22 @@ if ($ingelogd) {
   if ($via !== '' && $via !== (string)($_SERVER['REMOTE_ADDR'] ?? '')) punt($punten, 'oranje', t('Rem per verbinding'), t('Je website zit achter een tussenlaag, zoals Cloudflare. Mogelijk telt de pagina alle bezoekers als een verbinding, en dan kunnen ze samen maar {n} keer per dag boeken. Ook kan een vreemde die tien keer een foute beheersleutel intikt jou dan een kwartier buitensluiten; wis in dat geval sleutel-pogingen.json in de datamap. Vraag je host om het echte bezoekersadres door te geven: dat lost beide op. Voor het boeken kun je ook per_verbinding_per_dag hoger maken bij remmen in instellingen.php.', ['n' => af_rem('per_verbinding_per_dag', AF_MAX_PER_IP_DAG)]));
   // 5. Agenda
   if ($g['ical'] === '') punt($punten, 'oranje', t('Agenda'), t('Er is geen agenda gekoppeld. De pagina kijkt dan alleen naar de eigen boekingen en kan dubbel boeken met andere afspraken.'));
-  else { $ag = af_agenda_bezet($nu, $nu + 7 * 86400); punt($punten, $ag['ok'] ? 'groen' : 'rood', t('Agenda'), $ag['ok'] ? t('Je agenda is bereikbaar ({n} bezette blokken in de komende week).', ['n' => count($ag['bezet'])]) : t('Je agenda is niet bereikbaar. Controleer het geheime iCal-adres in geheim.php.')); }
+  else {
+    // Groen alleen als er niets misging: een verse stand, of een bewaarde stand terwijl een ander proces net aan het ophalen is.
+    // Mislukte de laatste verversing, dan geeft lib.php de reden mee, ook bij een stand van een paar seconden oud.
+    // Ging het ophalen of lezen mis, dan staat dat er, ook als de pagina nog op de bewaarde stand (het vangnet van zes uur) werkt.
+    $ag = af_agenda_bezet($nu, $nu + 7 * 86400); $reden = (string)($ag['reden'] ?? '');
+    if ($ag['ok'] && $reden === '') punt($punten, 'groen', t('Agenda'), t('Je agenda is bereikbaar ({n} bezette blokken in de komende week).', ['n' => count($ag['bezet'])]));
+    else {
+      $waarom = $reden === 'lezen'
+        ? t('Je agenda geeft antwoord, maar de pagina kan hem niet lezen. Meestal staat er een afspraak in die elk uur of elke minuut herhaalt, of een afspraak met een tijd die niet klopt. Haal die uit je agenda of zet hem in een aparte agenda. Het kan ook dat het adres in geheim.php geen iCal-adres meer is.')
+        : t('Je agenda is niet bereikbaar. Controleer het geheime iCal-adres in geheim.php.');
+      if ($reden === 'lezen' && preg_match('/^\d{4}-\d\d-\d\d$/D', (string)($ag['bij'] ?? ''))) $waarom .= ' ' . t('Het gaat om een afspraak die begint op {datum}.', ['datum' => $ag['bij']]);
+      if (!$ag['ok']) punt($punten, 'rood', t('Agenda'), $waarom . ' ' . t('Tot dat is opgelost toont de pagina geen tijden.'));
+      elseif (!is_int($ag['op'] ?? null)) punt($punten, 'oranje', t('Agenda'), $waarom);
+      else punt($punten, 'oranje', t('Agenda'), $waarom . ' ' . t('De pagina werkt nu met de stand van {n} minuten geleden. Is die stand ouder dan zes uur, dan toont de pagina geen tijden meer.', ['n' => max(1, (int)round(($nu - $ag['op']) / 60))]));
+    }
+  }
   // 6. Mail
   if ($g['smtp']['host'] !== '' && (string)$g['smtp']['wachtwoord'] === '') punt($punten, 'rood', t('Mail'), t('Het wachtwoord van je mailbox is nog leeg, dus er gaat geen mail weg. Vul het zelf in geheim.php op de server in, bij wachtwoord.'));
   elseif (!empty($_POST['testmail']) && !$voorbeeld) {

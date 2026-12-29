@@ -7,6 +7,7 @@ Always open the check page first (`controle.php` after the address of your page)
 - Is there a "Not after" date that has already passed?
 - Is your calendar really full? Appointments marked "busy" count too. Set private appointments that should not block your time to "free" or "available".
 - Does it say "My calendar can't be reached right now"? Then the iCal address is wrong. Copy it again (see `04`) and put it in `geheim.php`.
+- Does `controle.php` say your calendar answers but can't be read? Usually it then contains an event that repeats every hour or every minute, an event that repeats in an unusual way, or an event with a time or duration that isn't valid. `controle.php` names the start date of that event if it can be read. Remove it from your calendar or move it to a separate calendar. The page keeps working for at most six hours with the last state it could read and shows no times after that.
 
 ## 2. Emails do not arrive
 - Check the spam folder, yours too.
@@ -48,5 +49,12 @@ Always open the check page first (`controle.php` after the address of your page)
 
 ## 9. Someone asks you to delete their details
 - Open the admin screen, Overview tab, and click "Find and delete a person" at the bottom. The appointments, the backup copies and the log lines of that email address are then removed. Also delete the appointment from your calendar and the emails from your mailbox: the page cannot reach those.
+
+## 10. You got an email that your data folder can be read over the internet
+Once a day the page tests whether a file in your data folder can be opened over the internet. If it can, you get an email. The page keeps accepting bookings, so fix it soon.
+- Move the data folder outside your website, in this order: create a folder next to your web folder (not inside the folder of another website of yours), copy the files from the old data folder into it and enter the new path at `data` in `geheim.php` (step 6 of the step-by-step plan). Then open `controle.php` and check that Data folder is green. Only then delete the old folder. If you remove it earlier, the page creates a new empty folder inside your website.
+- Or have your host protect the folder. Then open `controle.php` and check that Data folder is green.
+- The test only looks at the address of the page itself. If the folder can also be reached through another domain of yours, the page does not see that.
+- The names and email addresses that were already there may have been read. Consider whether you have to report that as a data breach.
 
 Stuck? Take a screenshot of the check page and show it to Claude.

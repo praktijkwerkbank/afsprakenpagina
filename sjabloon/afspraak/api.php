@@ -36,6 +36,9 @@ function alleen_eigenaar() {
   if ($TOEGANG === 'te_kort') uit(['ok' => false, 'fout' => t('Je beheersleutel is te kort. Zet in geheim.php een sleutel van minstens 24 tekens.'), 'code' => 'te_kort'], 403);
   if ($TOEGANG !== 'ja') uit(['ok' => false, 'fout' => t('Alleen voor de eigenaar.'), 'code' => 'geen_eigenaar'], 403);
 }
+// Een rij in boekingen.json die niet heel is (zie af_rij_heel in lib.php) telt nergens mee en legt de pagina niet plat.
+// De eigen keuring is er alleen voor het moment dat lib.php nog de oude is.
+function rij_heel($b) { return function_exists('af_rij_heel') ? af_rij_heel($b) : is_array($b) && is_int($b['start'] ?? null) && is_int($b['einde'] ?? null) && is_int($b['geboekt_op'] ?? null) && $b['einde'] > $b['start'] && is_string($b['status'] ?? null) && is_string($b['token'] ?? null) && is_string($b['soort_slug'] ?? null) && is_string($b['soort_naam'] ?? null); }
 define('AGENDA_FOUT', t('Mijn agenda is even niet bereikbaar. Probeer het over een paar minuten nog eens.'));
 
 function vrije_tijden($s, $nu, $zonder = null) {
@@ -67,11 +70,11 @@ function publiek($b) {
     'geannuleerd_door' => $b['geannuleerd_door'] ?? null, 'voorbij' => $b['einde'] < time(), 'merk' => af_merk_publiek($b)];
 }
 function voor_eigenaar($b, $nu) {
-  return publiek($b) + ['email' => $b['email'], 'antwoorden' => $b['antwoorden'], 'bron' => $b['bron'] ?? '', 'geboekt_op' => $b['geboekt_op'],
+  return publiek($b) + ['email' => $b['email'], 'antwoorden' => is_array($b['antwoorden'] ?? null) ? array_values($b['antwoorden']) : [], 'bron' => $b['bron'] ?? '', 'geboekt_op' => $b['geboekt_op'],
     'merk_sleutel' => af_merk_sleutel($b), 'tijdzone_gast' => $b['tijdzone_gast'], 'annuleer_reden' => $b['annuleer_reden'] ?? '',
     'geannuleerd_op' => $b['geannuleerd_op'] ?? null, 'verzet_van_start' => $b['verzet_van_start'] ?? null, 'niet_gekomen' => !empty($b['niet_gekomen']),
     'ingepland_door' => $b['ingepland_door'] ?? 'gast', 'test' => af_is_test($b),
-    'mails' => $b['mails'] ?? [], 'gepland' => af_gepland($b, $nu), 'beheer_url' => af_beheer_url($b['token'])];
+    'mails' => is_array($b['mails'] ?? null) ? array_values(array_filter($b['mails'], 'is_array')) : [], 'gepland' => af_gepland($b, $nu), 'beheer_url' => af_beheer_url($b['token'])];
 }
 
 if ($a === 'pagina') uit(['ok' => true, 'merk' => af_merk_publiek(''), 'pagina' => af_pagina_publiek()]);
@@ -86,7 +89,7 @@ if ($a === 'tijden') {
   $slug = af_str($d['slug'] ?? ''); $token = af_str($d['token'] ?? ''); $zonder = null;
   $s = af_soort($slug);
   // Bij verzetten: de afspraak zelf bepaalt de duur en de pauzes, ook als het type intussen anders is of uitstaat.
-  if ($token !== '') { $b = af_lees(af_boekingen_pad())[$token] ?? null; if ($b && $b['status'] === 'actief' && $b['soort_slug'] === $slug) { $zonder = $token; $s = soort_van($b); } }
+  if ($token !== '') { $b = af_lees(af_boekingen_pad())[$token] ?? null; if (rij_heel($b) && $b['status'] === 'actief' && $b['soort_slug'] === $slug) { $zonder = $token; $s = soort_van($b); } }
   if (!$s) uit(['ok' => false, 'fout' => t('Deze afspraak bestaat niet.'), 'pagina' => af_pagina_publiek()], 404);
   $t = vrije_tijden($s, $nu, $zonder);
   if ($t === null) uit(['ok' => false, 'fout' => AGENDA_FOUT], 503);
@@ -132,9 +135,10 @@ if ($a === 'boek') {
       // Remmen tegen misbruik (sinds 1.1): elke boeking stuurt mail vanaf jouw adres, dus niemand mag dat eindeloos uitlokken.
       $perEmail = 0; $perIp = 0; $perIpDag = 0; $uur = 0; $dag = 0; $kern = af_email_kern($email);
       foreach ($alle as $b) {
+        if (!rij_heel($b)) continue;
         $gast = ($b['ingepland_door'] ?? 'gast') === 'gast';
         // Ook geannuleerde afspraken tellen mee: anders is boeken en weer afzeggen een manier om eindeloos mail te laten versturen.
-        if ($gast && $b['geboekt_op'] > $nu - 86400 && af_email_kern($b['email']) === $kern) $perEmail++;
+        if ($gast && $b['geboekt_op'] > $nu - 86400 && is_string($b['email'] ?? null) && af_email_kern($b['email']) === $kern) $perEmail++;
         if (($b['ip_hash'] ?? '') === $ipHash && $b['geboekt_op'] > $nu - 600) $perIp++;
         if (($b['ip_hash'] ?? '') === $ipHash && $b['geboekt_op'] > $nu - 86400) $perIpDag++;
         if ($gast && $b['geboekt_op'] > $nu - 3600) $uur++;
@@ -176,7 +180,8 @@ if ($a === 'overzicht') {
   alleen_eigenaar();
   $c = af_cfg(); $alle = af_lees(af_boekingen_pad()); $boekingen = [];
   $grens = $nu - 120 * 86400;
-  foreach ($alle as $b) if ($b['einde'] >= $grens) $boekingen[] = voor_eigenaar($b, $nu);
+  // Elke rij apart: een rij waar toch iets mee is (een veld van het verkeerde soort) valt weg, het scherm blijft werken.
+  foreach ($alle as $b) if (rij_heel($b) && $b['einde'] >= $grens) { try { $boekingen[] = voor_eigenaar($b, $nu); } catch (Throwable $e) { af_log('overzicht: een afspraak overgeslagen (' . get_class($e) . ')'); } }
   usort($boekingen, fn($x, $y) => $x['start'] <=> $y['start']);
   $soorten = [];
   foreach (af_soorten_alle() as $x) { $s = af_soort_volledig($x); $s['link'] = $c['pagina_url'] . '?s=' . $s['slug']; $s['eigen_rooster'] = isset($x['rooster']); $soorten[] = $s; }
@@ -231,14 +236,15 @@ $token = af_str($d['token'] ?? '');
 $wie = $a === 'boeking' ? ['merk' => af_merk_publiek('')] : [];
 if (!preg_match('/^[0-9a-f]{48}$/D', $token)) uit(['ok' => false, 'fout' => t('Deze link klopt niet.'), 'pagina' => af_pagina_publiek()] + $wie, 404);
 $alle = af_lees(af_boekingen_pad());
-if (!isset($alle[$token])) uit(['ok' => false, 'fout' => t('Deze afspraak is niet gevonden.'), 'pagina' => af_pagina_publiek()] + $wie, 404);
+if (!isset($alle[$token]) || !rij_heel($alle[$token])) uit(['ok' => false, 'fout' => t('Deze afspraak is niet gevonden.'), 'pagina' => af_pagina_publiek()] + $wie, 404);
 
 if ($a === 'boeking') uit(['ok' => true, 'boeking' => publiek($alle[$token]), 'pagina' => af_pagina_publiek()]);
 
 if ($a === 'niet_gekomen') {
   alleen_eigenaar();
   $aan = !empty($d['aan']);
-  $b = af_schrijf(af_boekingen_pad(), function (&$alle) use ($token, $aan) { $alle[$token]['niet_gekomen'] = $aan; return $alle[$token]; });
+  $b = af_schrijf(af_boekingen_pad(), function (&$alle) use ($token, $aan) { if (!rij_heel($alle[$token] ?? null)) return null; $alle[$token]['niet_gekomen'] = $aan; return $alle[$token]; });
+  if ($b === null) uit(['ok' => false, 'fout' => t('Deze afspraak is niet gevonden.')], 404);
   uit(['ok' => true, 'boeking' => voor_eigenaar($b, $nu)]);
 }
 
@@ -253,7 +259,7 @@ if ($a === 'annuleer') {
   $reden = af_tekst($d['reden'] ?? '', 600);
   $res = af_schrijf(af_boekingen_pad(), function (&$alle) use ($token, $reden, $isEigenaar, $nu) {
     $b = $alle[$token] ?? null;
-    if (!$b || $b['status'] !== 'actief') return ['ok' => false, 'fout' => t('Deze afspraak was al geannuleerd.')];
+    if (!rij_heel($b) || $b['status'] !== 'actief') return ['ok' => false, 'fout' => t('Deze afspraak was al geannuleerd.')];
     if ($b['einde'] < $nu) return ['ok' => false, 'fout' => t('Deze afspraak is al voorbij.')];
     $b['status'] = 'geannuleerd'; $b['geannuleerd_op'] = $nu; $b['annuleer_reden'] = $reden; $b['geannuleerd_door'] = $isEigenaar ? 'eigenaar' : 'gast'; $b['seq']++;
     $alle[$token] = $b; return ['ok' => true, 'boeking' => $b];
@@ -278,7 +284,7 @@ if ($a === 'verzet') {
   if (!$ag['ok']) uit(['ok' => false, 'fout' => AGENDA_FOUT], 503);
   $res = af_schrijf(af_boekingen_pad(), function (&$alle) use ($token, $s, $start, $nu, $ag, $tzNieuw, $isEigenaar) {
     $b = $alle[$token] ?? null;
-    if (!$b || $b['status'] !== 'actief') return ['ok' => false, 'fout' => t('Deze afspraak is geannuleerd en kan niet meer verzet worden.')];
+    if (!rij_heel($b) || $b['status'] !== 'actief') return ['ok' => false, 'fout' => t('Deze afspraak is geannuleerd en kan niet meer verzet worden.')];
     if ($b['einde'] < $nu) return ['ok' => false, 'fout' => t('Deze afspraak is al voorbij.')];
     if ($start === $b['start']) return ['ok' => false, 'code' => 'zelfde', 'fout' => t('Dit is het moment dat er al staat. Kies een ander tijdstip.')];
     // Elke keer verzetten stuurt mail naar de gast en naar jou: een gast mag dat een paar keer, niet eindeloos.
@@ -289,7 +295,7 @@ if ($a === 'verzet') {
     $bezet = array_values(array_filter($ag['bezet'], fn($x) => !($x[0] === $b['start'] && $x[1] === $b['einde'])));
     if (!in_array($start, af_slots($s, $nu, array_merge($bezet, $eigen), $perDag), true)) return ['ok' => false, 'code' => 'bezet', 'fout' => t('Dit moment is net weg. Kies een ander tijdstip.')];
     if (!$isEigenaar) { $vz[] = $nu; $b['verzet_log'] = $vz; $b['verzet_aantal'] = (int)($b['verzet_aantal'] ?? 0) + 1; }
-    $b['verzet_van_start'] = $b['start']; $b['verzet_op'] = $nu; $b['start'] = $start; $b['einde'] = $start + $b['duur_min'] * 60;
+    $b['verzet_van_start'] = $b['start']; $b['verzet_op'] = $nu; $b['einde'] = $start + (is_int($b['duur_min'] ?? null) && $b['duur_min'] > 0 ? $b['duur_min'] * 60 : max(60, $b['einde'] - $b['start'])); $b['start'] = $start;
     // Een andere zone dan eerst kan ook jouw eigen browser zijn (de link staat ook in jouw agenda): de mails noemen de zone vanaf nu altijd.
     if ($tzNieuw !== '' && $tzNieuw !== $b['tijdzone_gast']) { $b['tijdzone_gast'] = $tzNieuw; $b['zone_tonen'] = true; }
     $b['herinnerd_voor'] = []; $b['mail_pogingen'] = []; $b['seq']++;
