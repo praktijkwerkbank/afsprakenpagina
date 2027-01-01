@@ -4,7 +4,7 @@ description: "Builds your own booking page instead of Calendly, with reminders a
 license: CC BY 4.0 for the texts, MIT for the code (see LICENSE)
 metadata:
   author: Jens Kemna, Praktijkwerkbank (praktijkwerkbank.nl)
-  version: "1.2.6 (december 2026)"
+  version: "1.2.7 (januari 2027)"
 ---
 
 # The Booking Page (Afsprakenpagina / Página de reservas)

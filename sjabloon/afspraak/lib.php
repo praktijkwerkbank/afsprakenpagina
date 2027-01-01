@@ -1,8 +1,6 @@
 <?php
 // Afsprakenpagina: de motor (taal, merken, afspraaktypes, vrije tijden, opslag, agenda lezen, mail, uitnodiging, maillog).
 // Uit de skill "afsprakenpagina" van Jens Kemna (Praktijkwerkbank, praktijkwerkbank.nl). Code onder MIT, zie LICENSE in de skill.
-// De opzet (rooster, buffers, eerst reserveren en dan pas bevestigen, persoonlijke beheerlink) is geinspireerd op
-// github.com/slimwerken/gratis-boekingspagina van Bart Boonstra (MIT).
 //
 // Geen database en geen agenda-koppeling met schrijfrechten: boekingen staan in een JSON-bestand (liefst buiten de webmap),
 // de agenda wordt alleen gelezen via het geheime iCal-adres, en de afspraak komt in beide agenda's via een uitnodiging (.ics).

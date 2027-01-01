@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.7 (1 januari 2027)
+- Een regel commentaar bovenaan `sjabloon/afspraak/lib.php` is weg. Aan de werking verandert niets.
+
 ## 1.2.6 (29 december 2026)
 
 **Heb je de pagina al live?** Vervang `api.php` en `lib.php`; de volgorde maakt niet uit. `instellingen.php`, `geheim.php` en je datamap blijven staan. Kom je van 1.2.4 of ouder, lees dan ook wat er onder 1.2.5 staat.
